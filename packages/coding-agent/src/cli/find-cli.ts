@@ -2,7 +2,7 @@
  * `omp find`: run the semantic `find` tool's cascade from the shell. Same
  * search as the tool, printed as a ranked, colored digest (or JSON).
  */
-import { ToolError } from "@oh-my-pi/pi-tui/tools/tool-errors";
+import { ToolError } from "../tools/tool-errors";
 import { formatBytes, formatDuration, formatNumber } from "@oh-my-pi/pi-utils";
 import chalk from "@oh-my-pi/pi-utils/chalk";
 import { cfgNoJudge, cfgNoSpotlight, cfgOffline } from "../config/auxiliary-model-policy";
@@ -14,6 +14,7 @@ import { type CascadeResult, runCascade } from "../tools/jfind/cascade";
 import { rankedHeat } from "../tools/jfind/passages";
 import { resolveSearchRoot, type SearchRoot } from "../tools/jfind/tree";
 import { cfgFindHitThreshold, cfgFindVerifyModel } from "../tools/settings";
+import { t } from "../i18n";
 
 export interface FindCommandArgs {
 	query: string;
@@ -58,7 +59,9 @@ function printReport(cmd: FindCommandArgs, rel: string, result: CascadeResult, e
 		);
 		console.log("");
 		for (const hit of hits) {
-			const coverage = hit.truncated ? `${hit.linesSeen} lines judged, partial` : `${hit.linesSeen} lines judged`;
+			const coverage = hit.truncated
+				? t("ui.find.linesJudgedPartial", "{count} lines judged, partial", { count: hit.linesSeen })
+				: t("ui.find.linesJudged", "{count} lines judged", { count: hit.linesSeen });
 			console.log(
 				`${gauge(hit.contentScore)} ${scoreStyle(hit.contentScore)(hit.contentScore.toFixed(2))} ${chalk.cyan(hit.rel)} ${chalk.dim(coverage)}`,
 			);

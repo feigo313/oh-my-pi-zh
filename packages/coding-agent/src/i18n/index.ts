@@ -11,6 +11,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 
+import { signal } from "@oh-my-pi/pi-tui/reactive";
 import { getAgentDir, isEnoent, logger } from "@oh-my-pi/pi-utils";
 import enJson from "./lang/en.json" with { type: "json" };
 import enCli from "./lang/en-cli.json" with { type: "json" };
@@ -125,6 +126,11 @@ class I18nManager {
 	#lanDir: string;
 	#useBundled: boolean;
 	#initialized = false;
+	/**
+	 * 反应式语言版本号：t() 读取它，于是渲染过翻译文本的组件都会在运行时
+	 * 切换语言后自动重绘（19.2.x 起渲染完全由信号驱动，没有手动 invalidate）。
+	 */
+	#langRevision = signal(0);
 
 	constructor(lanDir?: string) {
 		this.#useBundled = lanDir === undefined;
@@ -292,6 +298,8 @@ class I18nManager {
 	 * @param params 插值参数
 	 */
 	t(key: string, fallback?: string, params?: Record<string, unknown>): string {
+		// 订阅语言版本：语言一变，读过本行的渲染节点全部重绘
+		this.#langRevision();
 		if (!this.#initialized) {
 			// 同步访问时使用未初始化的状态，返回带插值的 fallback 或 key
 			const result = fallback || key;
@@ -358,9 +366,11 @@ class I18nManager {
 		this.#initialized = false;
 		await this.#loadTranslation(normalized, this.#dict);
 		this.#initialized = true;
+		this.#langRevision.update(v => v + 1);
 
 		// Note: callers must invalidate caches (settings-defs, prompt-loader)
-		// after setLanguage to avoid circular dependencies.
+		// after setLanguage to avoid circular dependencies. Rendered UI re-draws
+		// itself: t() subscribes to #langRevision.
 	}
 
 	/**

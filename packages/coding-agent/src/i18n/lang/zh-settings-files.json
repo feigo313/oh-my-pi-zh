@@ -19,6 +19,8 @@
   "settings.edit.fuzzyThreshold.options.0.95.label": "0.95",
   "settings.edit.fuzzyThreshold.options.0.98.description": "严格",
   "settings.edit.fuzzyThreshold.options.0.98.label": "0.98",
+  "settings.edit.magic.model.description": "应用魔法模式修改的模型选择器或角色别名（@slow），留空 = smol 角色",
+  "settings.edit.magic.model.label": "魔法编辑模型",
   "settings.edit.mode.description": "选择编辑工具变体（replace/patch/hashline/apply_patch）",
   "settings.edit.mode.label": "编辑模式",
   "settings.edit.recoverInlineEdits.description": "把模型以纯文本形式发出的编辑载荷转换为 edit 工具调用并执行",

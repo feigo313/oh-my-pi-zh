@@ -12,6 +12,72 @@
 等的说明文案为中文;`OMP_LANG=en` 或未开语言开关时全部保持英文。参数名(`--model`)、品牌名、
 模型 id 任何情况下都不翻译。
 
+## [v19.2.1-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.2.1-zh) — 2026-11-28
+
+本版把汉化基线从官方 19.0.1 抬到 **19.2.1**（19.1.0 / 19.1.1 / 19.2.0 / 19.2.1 一并带上）。
+版本矩阵：10 个用户可见包 `19.2.1-zh`，`omptype` 与 `natives` 保持官方同号 `19.2.1`。
+
+**上游 19.1 / 19.2 里用户真正能感知的变化**（摘要；逐条出处见官方仓库 `packages/coding-agent/CHANGELOG.md` 的对应段）：
+
+- **交互 UI 整体重构**（19.2.0）：界面在 `@oh-my-pi/pi-tui` 上重建、外观布局保持不变；对话框、选择器、
+  表单、设置面板里配置过的按键全部恢复。这是本轮汉化工作量的主体（见下）。
+- **回退语义变了**：双击 Esc、`/branch`、`/rewind`、一轮的 Edit & Retry 现在**分叉进新会话**，
+  原会话保持不动，提示条上的 Undo 可以回去（19.2.0）。
+- **浏览器中继改由 Chrome 扩展的原生宿主承载**：`omp browser-relay` 独立服务模式与
+  `--port/--token/--no-group` 删除，新增 `install / sync / native-host` 子命令与 `--no-chrome`、
+  `--profile`；升级后扩展需重载一次或重启 Chrome（19.1.0）。
+- **工具设备改走工具命令**：`xd://` 淡出，低频工具在 bash 里以 `<tool> --help` 形式运行；
+  `tools.xdev*` 设置更名 `tools.command*`（19.1.0）。
+- **后台活进程可见可管**：bash 起的后台进程在 agent 停下时会被发现并可注册为服务或终止，
+  `&` 作业随会话回收（`bash.reapBackground`）；`o2ctl services` 接管/列出/停止服务；
+  重定向到文件的作业输出可实时查看（19.1.0 / 19.2.1）。
+- **MCP 进 daemon**：服务器跨会话共享、懒启动、闲置关闭，`/mcp list` 显示进程与会话归属
+  （`mcp.shared`、`mcp.idleStopMinutes`）；支持 MCP 2026-07-28 协议修订（19.1.0）。
+- **`magic` 编辑模式**：用 Markdown 条目描述改动、由快的模型生成补丁并展示 diff（19.1.0）。
+- **Vim 编辑全面扩充**：Normal 模式历史与搜索、寄存器粘贴、对话框内 vim 编辑，
+  新增 `tui.vimStartMode` / `tui.vimYankToClipboard` / `tui.vimShowCommand`（19.2.0）。
+- **预热升级控制**（`prewalk.auto: escalate`、`autoTarget: @initial`）、OpenRouter 模型发现、
+  Binary Ninja 反汇编后端、`tree` 状态段、扩展 todo 后端（`todo.backend`）等设置项（19.1.x / 19.2.0）。
+
+**本版汉化面**
+
+- **翻译缝全量迁进新 UI 树**：上游把界面从 `packages/tui` 搬进 `packages/coding-agent`，旧树 1559 处
+  `tuiT` 缝随之断线。本轮按「结构跟上游、中文跟 fork」重接：机械嫁接按英文逐字单命中配对
+  （键位/静态文案 842 处 + 带参数模板段对齐配对 199 处），12 个上游重写文件人工裁决，
+  上游搬家的文案（MCP OAuth 块、登录快捷键、更新提示等）逐处接回新家；fork 独有代码
+  （汉化版更新检查 `runLocalizedUpdate`、本地发行版通道等）原样保留。
+- **语言切换即时重绘**：翻译查找订阅了语言信号，`/settings` 里切换语言后界面（含对话记录、
+  状态行、设置面板）无需重启立刻整体变色。
+- **设置面板咽喉点汉化**：显示定义缓存英文、读取时按 `settings.<path>.label|description`
+  与 `…options.<value>.label` 现译，选项一律按取值键（不按序号）；标签页名、分组标题、
+  页导语、搜索框占位与空态文案同步接回。
+- **TSP 设置窗口按键提示回接**：19.2.0 把窗口重写为 TSP painter 后，页脚键帽提示（四态）、
+  窗口标题、分组标题、预览标签、编辑器提示与空态被上游用英文字面量重写——这一层文本
+  静态探针看不见，本轮实拍才抓出；按 v18 参数口径全部经翻译缝接回（中文页脚现为
+  「⏎/␣ 更改 · ⇥ 跳转分组 · ←/→ 切换标签页 · 输入搜索 · ⎋ 关闭」，标题「设置」）。
+- **欢迎页提示语回接**：19.2.x 把 tips 模块重写为直印 `tips.txt`，v18 的行序平行键翻译缝
+  随之失效（33 条提示语与「提示：」标签变英文）。改为按英文原文行配对翻译，上游重排
+  不错位、改写单行只降级该行为英文，并加契约测试守住这条缝。
+- **新文案补齐**：`prewalk.auto/autoTarget`、`bash.reapBackground`、`mcp.shared/idleStopMinutes`、
+  `task.crossInstance`、`eval.tools.enabled`、`computer.takeover`、`tui.vim*` 等 14 项新设置的
+  中英文案；命令面板 4 条描述按上游新语义重译（branch/handoff 语义变化、`⎋` 与 `⇧⇥` 键帽符号）、
+  `/compact handoff` 子命令与 `--no-chrome` 旗标补键。
+- **清理**：随上游删除的命令与旗标删掉对应死键（旧 browser-relay 服务流程 17 键、
+  `--port/--token/--no-group` 帮助行等），en/zh 保持对称、无空串。
+
+### 本版校验
+
+- `bun scripts/i18n/gate.ts` 16/17（唯一红为 gitee 历史 release 覆盖项，与本轮内容无关）；
+  资源合同 3/3、占位符零泄漏、命令 token 平价、palette 231 条命令描述 en/zh 与上游字面量逐字一致、
+  设置面板 453 项渲染校验、知识基线 87 条教训落点全部存活、类型检查与 lint/format 全绿、
+  lockfile 冻结校验通过。
+- 运行时探针：驱动真实渲染器记录 3025 键，中文界面可见遗漏 0（scoped coverage PASS）；
+  i18n 测试 15+2 pass 0 fail（含新增的欢迎页提示语平移缝测试）。
+- **TUI 实拍**：候选 exe 以 ConPTY 110×34 驱动，欢迎页/命令菜单/十个设置页共 10 帧，
+  每帧按必含中文串自检后方入册（页脚、分组头、标题、预览标签均在检查串内）；
+  README 五张截图由同批帧重渲，尺寸与旧版一致（1360×856）。
+- 装机验证见下方发布说明（asset SHA-256 以 GitHub Release 为准）。
+
 ## [v19.0.1-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.0.1-zh) — 2026-11-20
 
 本版把汉化基线从官方 18.20.2 抬到 **19.0.1**（18.20.3 … 18.22.2 的补丁段与 19.0.0 / 19.0.1 一并带上）。

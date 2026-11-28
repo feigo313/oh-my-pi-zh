@@ -4,9 +4,9 @@
  * file line numbers, and splicing replacement content over registered blocks.
  */
 import * as fs from "node:fs/promises";
-import { type ConflictEntry, renderConflictRegion } from "@oh-my-pi/pi-tui/tools/conflict-detect";
-import { PREVIEW_LIMITS } from "@oh-my-pi/pi-tui/render/render-utils";
-import { ToolError } from "@oh-my-pi/pi-tui/tools/tool-errors";
+import { type ConflictEntry, renderConflictRegion } from "./conflict-region";
+import { PREVIEW_LIMITS } from "../utils/render-utils";
+import { ToolError } from "./tool-errors";
 import { stripBom } from "../edit/normalize";
 import type { InternalWriteResult } from "../internal-urls/types";
 import { writethroughNoop } from "../lsp/writethrough";
@@ -22,6 +22,7 @@ import {
 import type { ToolSession } from "./index";
 import { formatPathRelativeToCwd } from "./path-utils";
 import { maybeWriteSnapshotHeader, stripWriteContent } from "./write-content";
+import { t } from "../i18n";
 
 /** Raw `conflict://<N>[/<scope>]` content for the shared read selector pipeline. */
 export interface ConflictRegionRead {
@@ -166,7 +167,9 @@ async function resolveConflict(
 
 	const header = maybeWriteSnapshotHeader(session, absolutePath, newContent);
 	const range =
-		entry.startLine === entry.endLine ? `line ${entry.startLine}` : `lines ${entry.startLine}\u2013${entry.endLine}`;
+		entry.startLine === entry.endLine
+			? t("ui.annotation.lineScope", "line {line}", { line: entry.startLine })
+			: `lines ${entry.startLine}\u2013${entry.endLine}`;
 	const summary = `Resolved conflict #${entry.id} at ${range} in ${entry.displayPath}.`;
 	let resultText = header ? `${header}\n${summary}` : summary;
 	if (stripped) {

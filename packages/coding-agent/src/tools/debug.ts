@@ -1,4 +1,4 @@
-import { type DebugToolDetails, formatLocation, formatSessionSnapshot } from "@oh-my-pi/pi-tui/tools/debug";
+import { type DebugToolDetails, formatLocation, formatSessionSnapshot } from "./details/debug";
 import * as fs from "node:fs/promises";
 import { type } from "@oh-my-pi/omptype";
 import type {
@@ -40,14 +40,16 @@ import {
 import debugDescription from "../prompts/tools/debug.md" with { type: "text" };
 import type { ToolSession } from ".";
 import { truncateForPrompt } from "./approval";
-import type { OutputMeta } from "@oh-my-pi/pi-tui/tools/output-meta";
+import type { OutputMeta } from "./output-meta-format";
 import { formatPathRelativeToCwd, resolveToCwd } from "./path-utils";
-import { replaceTabs, shortenPath, TRUNCATE_LENGTHS, truncateToWidth } from "@oh-my-pi/pi-tui/render/render-utils";
-import { ToolError } from "@oh-my-pi/pi-tui/tools/tool-errors";
+import { replaceTabs, truncateToWidth } from "../utils/text-width";
+import { shortenPath, TRUNCATE_LENGTHS } from "../utils/render-utils";
+import { ToolError } from "./tool-errors";
 import { toolResult } from "./tool-result";
 import { clampTimeout } from "./tool-timeouts";
 
 import { cfgDebugEnabled, cfgToolsMaxTimeout } from "./settings";
+import { t } from "../i18n";
 
 /**
  * DAP debug actions that only read program state (no mutation, no execution).
@@ -428,7 +430,7 @@ function formatSessions(sessions: DapSessionSummary[]): string {
 
 function formatEvaluation(evaluation: DapEvaluateResponse): string {
 	const lines = [`Result: ${evaluation.result}`];
-	if (evaluation.type) lines.push(`Type: ${evaluation.type}`);
+	if (evaluation.type) lines.push(t("ui.plugins.typeHint", "Type: {type}", { type: evaluation.type }));
 	if (evaluation.variablesReference > 0) {
 		lines.push(`Variables ref: ${evaluation.variablesReference}`);
 	}

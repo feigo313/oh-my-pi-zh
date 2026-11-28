@@ -31,6 +31,7 @@ import type { Settings } from "../config/settings";
 import { defaultGhHost, parseRepoRef } from "./gh-common";
 import { cfgGithubCacheEnabled, cfgGithubCacheHardTtlSec, cfgGithubCacheSoftTtlSec } from "./settings";
 import { ToolAbortError } from "./tool-errors";
+import { t } from "../i18n";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Storage layer
@@ -967,7 +968,7 @@ export function formatFreshnessNote(status: CacheStatus, fetchedAtMs: number, no
 		ageSec < 60
 			? `${ageSec}s ago`
 			: ageSec < 3600
-				? `${Math.round(ageSec / 60)}m ago`
+				? t("ui.modelHub.minutesAgo", "{count}m ago", { count: Math.round(ageSec / 60) })
 				: `${Math.round(ageSec / 3600)}h ago`;
 	if (status === "stale")
 		return `WARNING: showing cached content from ${human}; live refresh failed or is still running`;

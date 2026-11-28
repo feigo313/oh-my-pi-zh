@@ -13,8 +13,9 @@ import {
 	listCollabHosts,
 	resolveCollabHostLink,
 } from "../collab/registry";
-import { sanitizeDisplayLine } from "@oh-my-pi/pi-tui/overlays/extensions/display-text";
-import { shortenPath } from "@oh-my-pi/pi-tui/render/render-utils";
+import { sanitizeDisplayLine } from "../extensibility/inventory/display-text";
+import { shortenPath } from "../utils/render-utils";
+import { t } from "../i18n";
 
 export interface CollabListCommandArgs {
 	/** Emit deterministic machine-readable JSON. */
@@ -69,7 +70,7 @@ export async function runCollabListCommand(
 		const cwd = sanitizeDisplayLine(shortenPath(host.cwd));
 		const guests = host.participants - 1;
 		const details = [
-			`pid ${host.pid}`,
+			t("ui.procRender.pid", "pid {pid}", { pid: host.pid }),
 			`gen ${host.generation}`,
 			host.model ? sanitizeDisplayLine(`${host.model.provider}/${host.model.id}`) : "no model",
 			`started ${formatAge(Math.round((Date.now() - host.startedAt) / 1000)) || "just now"}`,

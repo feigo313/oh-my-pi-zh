@@ -1,8 +1,6 @@
 {
 	"name": "@oh-my-pi/pi-utils",
-	"version": "19.0.1-zh",
-
-
+	"version": "19.2.1-zh",
 	"description": "Shared utilities for pi packages",
 	"keywords": [
 		"cli",

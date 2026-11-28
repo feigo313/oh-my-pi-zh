@@ -9,6 +9,7 @@ import { cfgIsolationBackend, cfgWorktreeClone } from "../task/settings";
 import { formatIsolationBackend, parseIsolationBackend } from "../task/worktree";
 import type { ManagedWorktree } from "../worktree/backend";
 import { managedWorktrees } from "../worktree/worktrees";
+import { t } from "../i18n";
 
 export interface AddWorktreeOptions {
 	cwd?: string;
@@ -178,7 +179,11 @@ export async function clearWorktrees(options: ClearWorktreesOptions): Promise<{ 
 			if (result.error) console.log(`          ${chalk.dim(result.error)}`);
 		}
 	}
-	console.log(chalk.dim(`\n${succeeded} removed${failed > 0 ? ` · ${chalk.red(`${failed} failed`)}` : ""}`));
+	console.log(
+		chalk.dim(
+			`\n${succeeded} removed${failed > 0 ? ` · ${chalk.red(t("ui.find.failed", "{count} failed", { count: failed }))}` : ""}`,
+		),
+	);
 	return { removed: succeeded, failed };
 }
 

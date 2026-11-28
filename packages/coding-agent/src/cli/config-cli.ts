@@ -10,9 +10,9 @@ import chalk from "@oh-my-pi/pi-utils/chalk";
 import { orderedSettings } from "../config/all-settings";
 import { type AnySetting, lookup } from "../config/registry";
 import { Settings, settings } from "../config/settings";
-import { theme } from "@oh-my-pi/pi-tui/theme";
 import { initXdg } from "./commands/init-xdg";
 import { t } from "../i18n";
+import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 
 // =============================================================================
 // Types
@@ -368,13 +368,13 @@ async function handleSet(key: string | undefined, value: string | undefined, fla
 	console.log(
 		chalk.green(
 			t("cli.config.set", "{success} Set {key} = {value}", {
-				success: theme.status.success,
+				success: currentTheme().symbols.symbol("status.success"),
 				key: def.path,
 				value: formatValue(saved),
 			}),
 		),
 	);
-	if (shadow) console.log(chalk.yellow(`${theme.status.warning} ${shadow.message}`));
+	if (shadow) console.log(chalk.yellow(`${currentTheme().symbols.symbol("status.warning")} ${shadow.message}`));
 }
 
 /** Value `setting` holds in the global config layer — what `config set` wrote. */
@@ -473,7 +473,7 @@ async function handleReset(key: string | undefined, flags: { json?: boolean }): 
 		console.log(
 			chalk.green(
 				t("cli.config.reset", "{success} Reset {key} to {value}", {
-					success: theme.status.success,
+					success: currentTheme().symbols.symbol("status.success"),
 					key: def.path,
 					value: redacted ? REDACTED : formatValue(value),
 				}),

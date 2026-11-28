@@ -15,6 +15,8 @@
   "settings.bash.gitGuard.label": "Git Guard",
   "settings.bash.patterns.description": "Ordered bash command approval rules. Each item has match and approval fields; only '*' wildcards are supported.",
   "settings.bash.patterns.label": "Bash Approval Patterns",
+  "settings.bash.reapBackground.description": "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in RPC mode",
+  "settings.bash.reapBackground.label": "Reap Background Processes",
   "settings.bash.stripTrailingHeadTail.description": "Silently drop trailing `| head`/`| tail` pipes from single-line bash commands. Output is already truncated automatically.",
   "settings.bash.stripTrailingHeadTail.label": "Strip head/tail Pipes",
   "settings.bashInterceptor.enabled.description": "Block shell commands that have dedicated tools",

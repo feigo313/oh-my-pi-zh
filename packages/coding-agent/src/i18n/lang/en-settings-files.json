@@ -19,6 +19,8 @@
   "settings.edit.fuzzyThreshold.options.0.95.label": "0.95",
   "settings.edit.fuzzyThreshold.options.0.98.description": "Strict",
   "settings.edit.fuzzyThreshold.options.0.98.label": "0.98",
+  "settings.edit.magic.model.description": "Model selector or role alias (@slow) for the model that applies magic-mode changes, empty = smol role",
+  "settings.edit.magic.model.label": "Magic Edit Model",
   "settings.edit.mode.description": "Select the edit tool variant (replace, patch, hashline, or apply_patch)",
   "settings.edit.mode.label": "Edit Mode",
   "settings.edit.recoverInlineEdits.description": "Execute edit payloads the model emits as plain text by converting them into edit tool calls",

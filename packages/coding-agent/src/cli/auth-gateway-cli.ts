@@ -58,6 +58,7 @@ import {
 } from "../session/auth-broker-config";
 import { GATEWAY_MODEL_KINDS, runAuthGatewayStdio } from "./auth-gateway-stdio";
 import { generateToken, readTokenFile, writeTokenFile } from "./token-file";
+import { t } from "../i18n";
 
 export type AuthGatewayAction = "serve" | "stdio" | "token" | "status" | "check";
 
@@ -929,7 +930,7 @@ async function runCheck(flags: AuthGatewayCommandArgs["flags"]): Promise<void> {
 			const chatFailed = flags.strict ? results.filter(row => row.completion?.ok === false).length : 0;
 			const summaryParts = [
 				chalk.green(`${passing} ok`),
-				chalk.red(`${failed} failed`),
+				chalk.red(t("ui.find.failed", "{count} failed", { count: failed })),
 				chalk.yellow(`${unverifiable} unverifiable`),
 			];
 			if (flags.strict) summaryParts.push(chalk.red(`${chatFailed} chat-failed`));

@@ -1,14 +1,15 @@
-import { activityOneLine, compareActivityRows } from "@oh-my-pi/pi-tui/overlays/agent-activity";
+import { activityOneLine, compareActivityRows } from "../modes/view-model/overlays/agent-activity";
 import type { Stats } from "node:fs";
 import * as fs from "node:fs/promises";
-import type { AgentActivityRow, AgentActivityQuery } from "@oh-my-pi/pi-tui/overlays/agent-activity";
+import type { AgentActivityRow, AgentActivityQuery } from "../modes/view-model/overlays/agent-activity";
+import { t } from "../i18n";
 export type {
 	AgentActivityRow,
 	AgentActivityQuery,
 	AgentActivityKind,
 	AgentActivityStatus,
-} from "@oh-my-pi/pi-tui/overlays/agent-activity";
-export { activityRowsFromProgress } from "@oh-my-pi/pi-tui/overlays/agent-activity";
+} from "../modes/view-model/overlays/agent-activity";
+export { activityRowsFromProgress } from "../modes/view-model/overlays/agent-activity";
 
 export interface AgentActivityTranscript {
 	text: string;
@@ -77,6 +78,7 @@ function sameRow(a: AgentActivityRow, b: AgentActivityRow): boolean {
 		a.kind === b.kind &&
 		a.title === b.title &&
 		a.summary === b.summary &&
+		a.summaryIsToolIntent === b.summaryIsToolIntent &&
 		a.status === b.status &&
 		a.entryId === b.entryId &&
 		a.toolCallId === b.toolCallId &&
@@ -124,9 +126,8 @@ function firstString(value: Record<string, unknown>, ...keys: string[]): string 
 	return undefined;
 }
 
-function argumentsSummary(toolName: string, value: unknown): string {
-	const args = recordOf(value) ?? {};
-	const intent = firstString(args, "i", "intent");
+function argumentsSummary(toolName: string, args: Record<string, unknown>): string {
+	const intent = firstString(args, "intent");
 	if (intent) return intent;
 	switch (toolName) {
 		case "read":
@@ -142,7 +143,10 @@ function argumentsSummary(toolName: string, value: unknown): string {
 			return firstString(args, "command") ?? "Run command";
 		case "write":
 		case "edit":
-			return firstString(args, "path") ?? `${toolName === "write" ? "Write" : "Edit"} files`;
+			return (
+				firstString(args, "path") ??
+				t("ui.find.fileCount", "{count} files", { count: toolName === "write" ? "Write" : "Edit" })
+			);
 		case "wait":
 			return "Waiting for background work or a peer";
 		default: {
@@ -450,13 +454,16 @@ export class AgentActivityIndex {
 					changed = true;
 				}
 				for (const call of toolBlocks(message.content)) {
+					const args = recordOf(call.args) ?? {};
+					const intent = firstString(args, "i");
 					const row: AgentActivityRow = {
 						id: `${agentId}:tool:${call.id}`,
 						agentId,
 						timestamp,
 						kind: "tool",
 						title: call.name,
-						summary: argumentsSummary(call.name, call.args),
+						summary: intent ?? argumentsSummary(call.name, args),
+						summaryIsToolIntent: intent !== undefined,
 						status: "pending",
 						entryId: entry.id,
 						toolCallId: call.id,

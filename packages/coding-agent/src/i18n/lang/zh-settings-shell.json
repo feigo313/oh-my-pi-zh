@@ -15,6 +15,8 @@
   "settings.bash.gitGuard.label": "Git 守卫",
   "settings.bash.patterns.description": "有序的 bash 命令审批规则。每项包含 match 与 approval 字段;仅支持 '*' 通配符。",
   "settings.bash.patterns.label": "Bash 审批模式",
+  "settings.bash.reapBackground.description": "agent 停止时提醒它 bash 调用遗留的运行中进程（`cmd &`、`nohup`），并在会话结束时杀掉未注册为服务的 `&` 进程；RPC 模式下关闭",
+  "settings.bash.reapBackground.label": "收割后台进程",
   "settings.bash.stripTrailingHeadTail.description": "静默丢弃单行 bash 命令末尾的 | head/| tail 管道",
   "settings.bash.stripTrailingHeadTail.label": "去除 head/tail 管道",
   "settings.bashInterceptor.enabled.description": "阻止使用具有专用工具的 shell 命令",

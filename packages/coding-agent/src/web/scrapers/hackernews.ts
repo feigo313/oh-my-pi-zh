@@ -2,6 +2,7 @@ import { tryParseJson } from "@oh-my-pi/pi-utils";
 import { mapWithConcurrencyLimit } from "../../task/parallel";
 import type { SpecialHandler } from "./types";
 import { buildResult, decodeHtmlEntities, formatIsoDate, loadPage } from "./types";
+import { t } from "../../i18n";
 
 /** Comment threads rendered at once; each fetches up to 10 replies in parallel. */
 const HN_CHILD_THREAD_CONCURRENCY = 2;
@@ -67,7 +68,7 @@ function formatTimestamp(unixTime: number): string {
 	if (days > 0) return `${days}d ago`;
 	if (hours > 0) return `${hours}h ago`;
 	const minutes = Math.floor(diff / (1000 * 60));
-	return `${minutes}m ago`;
+	return t("ui.modelHub.minutesAgo", "{count}m ago", { count: minutes });
 }
 
 async function renderStory(item: HNItem, timeout: number, depth = 0, signal?: AbortSignal): Promise<string> {

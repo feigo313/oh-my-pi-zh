@@ -3,14 +3,14 @@
  *
  * Each server's enabled tools become async methods of one eval global
  * (`mcp__github_create_issue` → `github.create_issue(args)`) and leave the
- * top-level and `xd://` tool surfaces. A method calls its registry tool
+ * top-level and tool-command surfaces. A method calls its registry tool
  * through the eval bridge op {@link EVAL_MCP_BRIDGE_NAME}, which runs the
  * tool exactly as `tool.<name>(args)` does (approval, ACP gates, extension
  * hooks stay the tool's own) and maps its MCP content to a script value
  * ({@link mcpNamespaceValue}): images, audio and binary resources land as
  * `local://mcp/…` files. Full docs (every method with its description and
  * argument type, plus the server's advertised resources) live behind
- * `read xd://eval/<namespace>`; the eval namespace listing carries a
+ * `read help://eval/<namespace>`; the eval namespace listing carries a
  * model-written "when to use" hint, cached like skill descriptions and empty
  * until generated.
  *
@@ -20,8 +20,8 @@
  */
 import type { AgentTool, AgentToolResult } from "@oh-my-pi/pi-agent-core";
 import { jsonSchemaToTypeScript, toolWireSchema } from "@oh-my-pi/pi-ai";
-import { blobExtensionForImageMimeType, normalizeBlobExtension } from "@oh-my-pi/pi-tui/prompt/image-format";
-import { ToolError } from "@oh-my-pi/pi-tui/tools/tool-errors";
+import { blobExtensionForImageMimeType, normalizeBlobExtension } from "../utils/image-format";
+import { ToolError } from "../tools/tool-errors";
 import { isRecord, logger, prompt, Snowflake } from "@oh-my-pi/pi-utils";
 import type { EvalPreludeDefinition } from "../eval/preludes";
 import { resolveLocalUrlToPath } from "../internal-urls/local-protocol";
@@ -39,6 +39,7 @@ import namespaceJavascript from "./eval-namespace.js" with { type: "text" };
 import namespacePython from "./eval-namespace.py" with { type: "text" };
 import type { MCPManagerApi } from "./manager";
 import { mcpToolNameParts } from "./tool-bridge";
+import { t } from "../i18n";
 
 /** Eval bridge op a namespace method calls with an {@link MCPNamespaceCall}. */
 export const EVAL_MCP_BRIDGE_NAME = "__mcp__";
@@ -58,7 +59,7 @@ const PYTHON_KEYWORDS = new Set(
 /**
  * Lowercase identifiers a namespace global must not take: either language's
  * keywords, runtime globals, Python builtins, the modules and helpers the eval
- * preludes bind, and the fixed `xd://eval/<topic>` doc topics. Sanitized
+ * preludes bind, and the fixed `help://eval/<topic>` doc topics. Sanitized
  * server names are lowercase, so camelCase globals cannot collide.
  */
 const RESERVED_NAMESPACES = new Set([
@@ -403,7 +404,7 @@ export async function mcpNamespaceValue(
 ): Promise<MCPNamespaceValue> {
 	const details = isRecord(result.details) ? result.details : {};
 	if (result.isError === true || details.isError === true) {
-		throw new ToolError(contentText(result.content) || `${label} failed`);
+		throw new ToolError(contentText(result.content) || t("ui.find.failed", "{count} failed", { count: label }));
 	}
 	// The server's own content blocks: the model-facing `content` may be truncated or carry rendered JSON.
 	const content: readonly unknown[] = Array.isArray(details.rawContent) ? details.rawContent : result.content;
