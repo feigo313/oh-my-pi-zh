@@ -14,7 +14,9 @@ import { type JSXNode, untrack } from "@oh-my-pi/pi-tui";
 import { formatDuration } from "@oh-my-pi/pi-utils";
 import type { TspSpan, TspTableColumn, TspText, TspTone } from "@oh-my-pi/pi-wire";
 import { sanitizeDisplayLine } from "../../../extensibility/inventory/display-text";
+import { formatAiuCredits } from "../../../session/aiu-billing";
 import {
+	bindExhaustedUsageWindows,
 	collapseSharedUsageReports,
 	formatLimitTitle,
 	summarizeUsageResetCredits,
@@ -521,8 +523,28 @@ function Overview(props: { readonly model: UsageDashboardModel }): JSXNode {
 	const points = model.activity;
 	const calendar = points ? buildCalendar(points, CALENDAR_WEEKS, model.now()) : undefined;
 	const figures = points && calendar ? activityFigures(points, calendar) : undefined;
+	const sessionAiu = model.options.sessionAiu;
+	const sessionAiuSummary = sessionAiu ? (
+		<row key="session-aiu" role="omp.usage.session-aiu" wrap>
+			<StatTile
+				id="session-aiu"
+				label="Session AI Credits"
+				value={[{ t: formatAiuCredits(sessionAiu, 4) }]}
+				sub={dim(
+					sessionAiu.unknownCalls > 0
+						? `${sessionAiu.unknownCalls.toLocaleString()} call${sessionAiu.unknownCalls === 1 ? "" : "s"} without billing frame`
+						: "Reported this session",
+				)}
+				title={
+					sessionAiu.unknownCalls > 0
+						? `Lower bound; ${sessionAiu.unknownCalls.toLocaleString()} calls without a billing frame`
+						: "Server-reported session AI-credit charge"
+				}
+			/>
+		</row>
+	) : null;
 	const quiet = calendar !== undefined && calendar.totalCost <= 0 && calendar.totalRequests <= 0;
-	if (framed.length === 0 && quiet && !model.activityError && !model.syncError) {
+	if (framed.length === 0 && quiet && !model.activityError && !model.syncError && sessionAiu === undefined) {
 		return (
 			<col key="empty" role="omp.usage.empty" gap="sm" align="center">
 				<icon key="icon" name="gauge" />
@@ -555,7 +577,7 @@ function Overview(props: { readonly model: UsageDashboardModel }): JSXNode {
 	if (accounts > framed.length)
 		meta.push(t("ui.usageDashboard.accountsCount", "{count} accounts", { count: accounts }));
 	return [
-		<Stats model={model} framed={framed} calendar={calendar} figures={figures} />,
+		<Stats key="stats" model={model} framed={framed} calendar={calendar} figures={figures} />,
 		<col key="quotas" role="omp.usage.quotas">
 			<SectionHead title="Quotas">
 				{framed.length > 0 && (
@@ -566,6 +588,7 @@ function Overview(props: { readonly model: UsageDashboardModel }): JSXNode {
 					/>
 				)}
 			</SectionHead>
+			{sessionAiuSummary}
 			{framed.map(card => (
 				<Provider model={model} card={card} />
 			))}
@@ -606,8 +629,10 @@ const LIMIT_COLUMNS: TspTableColumn[] = [
 function DetailReport(props: { readonly model: UsageDashboardModel; readonly card: ProviderCard }): JSXNode {
 	const { model, card } = props;
 	const nowMs = model.nowMs;
-	const reports = collapseSharedUsageReports(model.reports).filter(report => report.provider === card.provider);
-	const unavailable = (model.options.unavailableAccounts ?? []).filter(account => account.provider === card.provider);
+	const reports = bindExhaustedUsageWindows(collapseSharedUsageReports(model.data.reports)).filter(
+		report => report.provider === card.provider,
+	);
+	const unavailable = card.unavailableAccounts;
 	const facts: { k: TspText; v: TspText }[] = [];
 	const notes = [...new Set(reports.flatMap(report => report.notes ?? []))];
 	if (notes.length > 0) facts.push({ k: [{ s: "muted", t: "Notes" }], v: sanitizeDisplayLine(notes.join(" • ")) });
@@ -700,13 +725,13 @@ function DetailReport(props: { readonly model: UsageDashboardModel; readonly car
 					/>
 				)}
 			</row>
-			{unavailable.map(account => (
+			{unavailable.map(label => (
 				<text
 					spans={[
 						{
 							s: "muted",
 							t: t("ui.usageDashboard.accountUnavailable", "{account}: no usage data", {
-								account: sanitizeDisplayLine(account.label),
+								account: sanitizeDisplayLine(label),
 							}),
 						},
 					]}

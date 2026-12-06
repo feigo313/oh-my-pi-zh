@@ -4,6 +4,7 @@ import { getOverviewStats, getRecentRequests } from "../api";
 import { Legend, ShareBar, TimeChart } from "../charts";
 import { OTHER_COLOR } from "../data/colors";
 import {
+	formatAiCredits,
 	formatCompact,
 	formatDurationMs,
 	formatErrorRate,
@@ -218,6 +219,7 @@ export function OverviewRoute({ active, range, onRequestClick }: OverviewRoutePr
 								label={t("metric.premiumRequests")}
 								value={formatInteger(Math.round(overall.totalPremiumRequests * 100) / 100)}
 							/>
+							<Stat size="sm" label={t("common.aiCredits")} value={formatAiCredits(overall.totalAiuNano)} />
 							<Stat
 								size="sm"
 								label={t("common.tokensPerSec")}

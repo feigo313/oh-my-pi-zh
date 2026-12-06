@@ -3,14 +3,7 @@ import { useMemo, useState } from "react";
 import { getRecentErrors } from "../api";
 import { BarList } from "../charts";
 import { modelKey } from "../data/colors";
-import {
-	formatCompact,
-	formatFolder,
-	formatInteger,
-	formatMessageCost,
-	formatRelativeTime,
-	formatTimestamp,
-} from "../data/formatters";
+import { formatCompact, formatFolder, formatInteger, formatRelativeTime, formatTimestamp } from "../data/formatters";
 import { useQuery } from "../data/query";
 import { rangeMeta } from "../data/range";
 import { type ErrorGroupView, errorSignature, groupErrorsBySignature } from "../data/view-models";
@@ -31,6 +24,7 @@ import {
 	Table,
 	TableSkeleton,
 } from "../ui";
+import { REQUEST_COST_COLUMN, RequestTable } from "../ui/RequestTable";
 import "./errors.css";
 
 export interface ErrorsRouteProps {
@@ -120,8 +114,6 @@ export function ErrorsRoute({ active, range, onRequestClick }: ErrorsRouteProps)
 
 	const maxGroup = view.groups[0]?.count ?? 0;
 	const groupColumns = useMemo(() => buildGroupColumns(maxGroup, t, locale), [maxGroup, t, locale]);
-	// Upstream hoists these to module scope; they live in the component so the
-	// localized headers can reach `t` without changing the table's sort contract.
 	const failureColumns = useMemo<readonly Column<MessageStats>[]>(() => buildFailureColumns(t, locale), [t, locale]);
 	const selectedModelInfo = view.models.find(m => m.key === model);
 
@@ -295,15 +287,12 @@ export function ErrorsRoute({ active, range, onRequestClick }: ErrorsRouteProps)
 					empty={<EmptyState title={t("errors.noFailuresIn", { window: meta.windowLabel })} />}
 				>
 					{() => (
-						<Table
+						<RequestTable
 							rows={filtered}
-							rowKey={row => row.id ?? `${row.sessionFile}:${row.entryId}`}
-							onRowClick={row => row.id !== undefined && onRequestClick(row.id)}
 							columns={failureColumns}
-							initialSort={{ key: "time", dir: "desc" }}
 							limit={50}
-							dense
 							empty={<EmptyState title={t("errors.noMatch.title")} hint={t("errors.noMatch.hint")} />}
+							onRequestClick={onRequestClick}
 						/>
 					)}
 				</QueryView>
@@ -395,6 +384,8 @@ function SignatureDetail({ group, onRequestClick }: { group: ErrorGroupView; onR
 	);
 }
 
+// Upstream hoists these to module scope; they live behind a builder so the localized
+// headers can reach `t` without changing the table's sort contract.
 function buildFailureColumns(t: TranslationFn, locale: Locale): readonly Column<MessageStats>[] {
 	return [
 		{
@@ -441,13 +432,6 @@ function buildFailureColumns(t: TranslationFn, locale: Locale): readonly Column<
 			sort: row => row.usage.totalTokens,
 			render: row => <span className="num">{formatInteger(row.usage.totalTokens)}</span>,
 		},
-		{
-			key: "cost",
-			header: t("common.cost"),
-			title: t("costs.apiEquivalent"),
-			align: "right",
-			sort: row => row.usage.cost.total,
-			render: row => <span className="num">{formatMessageCost(row, 4)}</span>,
-		},
+		{ ...REQUEST_COST_COLUMN, header: t("common.cost"), title: t("costs.apiEquivalent") },
 	];
 }

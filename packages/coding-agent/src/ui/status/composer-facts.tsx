@@ -15,14 +15,23 @@
  */
 import { type Accessor, computed, For, type JSXNode, Show } from "@oh-my-pi/pi-tui";
 import { formatNumber } from "@oh-my-pi/pi-utils";
-import type { TspMeterMark, TspPropNode, TspSpan, TspTone } from "@oh-my-pi/pi-wire";
+import type { TspMeterMark, TspPropNode, TspSpan, TspText, TspTone } from "@oh-my-pi/pi-wire";
 import type { StatusLineSegmentId } from "../../config/status-line-schema";
 import { sanitizeStatusText } from "../../modes/view-model/chrome/shared";
 import type { PromptCacheStatus } from "../../modes/view-model/status-line/host";
 import { promptCacheBrief } from "../../modes/view-model/status-line/prompt-cache";
 import type { StatusLineSettings } from "../../modes/view-model/status-line/types";
 import type { StatusFacts } from "./facts";
-import { effectiveStatusSettings, type SegMotion, type SegView, segmentView, thinkingWord } from "./segments";
+import { compactionMark } from "./format";
+import { keyedItems } from "./keyed-items";
+import {
+	effectiveStatusSettings,
+	type SegMotion,
+	type SegView,
+	segmentView,
+	spendTotals,
+	thinkingWord,
+} from "./segments";
 import { SegMotionNode } from "./status-line";
 import { t } from "../../i18n";
 
@@ -170,14 +179,11 @@ export function composerFacts(props: {
 		}
 		return out;
 	});
-	const byKey = computed(() => new Map(facts().map(fact => [fact.key, fact])));
-	const keys = computed(() => facts().map(fact => fact.key), {
-		equals: (a, b) => a.length === b.length && a.every((key, i) => key === b[i]),
-	});
+	const { byKey, keys } = keyedItems(facts);
 
 	const meter = computed(() => {
 		const state = props.facts();
-		const { percent, window, tokens } = state.context;
+		const { percent, window, tokens, compactions } = state.context;
 		const boundaries = state.autoCompact ? state.compaction : undefined;
 		const lines = [
 			percent === null
@@ -190,6 +196,10 @@ export function composerFacts(props: {
 					})
 				: "No context window",
 		];
+		if (compactions) lines.push(`Compacted ${compactions === 1 ? "once" : `${compactions} times`}`);
+		// The compaction mark is a dim span: hosts set it smaller than the window it follows.
+		const mark = compactionMark(state.context);
+		const total: TspText = mark ? [{ t: formatNumber(window) }, { t: mark, s: "dim" }] : formatNumber(window);
 		if (boundaries)
 			lines.push(
 				t("ui.statusLine.autoCompactAt", "Auto-compact at {pct}%", {
@@ -228,7 +238,7 @@ export function composerFacts(props: {
 					: undefined,
 			marks: marks.length > 0 ? marks : undefined,
 			label: percent === null ? undefined : `${Math.round(percent)}%`,
-			total: window > 0 ? formatNumber(window) : undefined,
+			total: window > 0 ? total : undefined,
 			title: lines.join("\n"),
 		};
 	});
@@ -240,12 +250,17 @@ export function composerFacts(props: {
 				.join("") ?? "",
 	);
 
-	const modelView = computed(() =>
-		segmentView("model", props.facts(), {
-			...effective(),
-			segmentOptions: { ...effective().segmentOptions, model: { showThinkingLevel: false } },
-		}),
-	);
+	// The composer shows effort in its own chip; keep the user's other model options (`showProvider`, `display`).
+	const modelView = computed(() => {
+		const options = effective();
+		return segmentView("model", props.facts(), {
+			...options,
+			segmentOptions: {
+				...options.segmentOptions,
+				model: { ...options.segmentOptions.model, showThinkingLevel: false },
+			},
+		});
+	});
 
 	return {
 		context: (
@@ -294,6 +309,7 @@ export function composerFacts(props: {
 				key="usage"
 				role="omp.composer.usage"
 				text={cost}
+				spend={() => (cost() ? spendTotals(props.facts()) : undefined)}
 				wrap="none"
 				title={() => (cost() ? `Session cost ${cost()}` : undefined)}
 				actions={props.click("status.cost")}

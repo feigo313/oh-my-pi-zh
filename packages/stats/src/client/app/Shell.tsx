@@ -5,6 +5,7 @@ import { useLiveStatus } from "../data/live";
 import { t } from "../i18n";
 import type { TimeRange } from "../types";
 import { Segmented } from "../ui";
+import * as statsTheme from "../useSystemTheme";
 import { CloseButton } from "./CloseButton";
 import { isDialogOpen, isTypingTarget } from "./keys";
 import { LiveChip } from "./LiveChip";
@@ -79,7 +80,7 @@ export function Shell({ section, onSectionChange, range, onRangeChange, children
 						<LiveChip />
 					</span>
 					<Segmented options={RANGE_OPTIONS} value={range} onChange={onRangeChange} aria-label="Time range" />
-					<ThemeToggle />
+					<ThemeToggle store={statsTheme} className="btn" data-variant="ghost" data-icon="true" iconSize={15} />
 					<CloseButton />
 				</div>
 				{progress !== undefined && (

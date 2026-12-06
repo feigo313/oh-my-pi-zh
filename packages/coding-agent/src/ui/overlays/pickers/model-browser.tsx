@@ -13,6 +13,7 @@
  * (`styles/pickers/model-browser`).
  */
 import { ThinkingLevel } from "@oh-my-pi/pi-agent-core";
+import { t } from "../../../i18n";
 import { For, type JSXNode } from "@oh-my-pi/pi-tui";
 import { sanitizeText } from "@oh-my-pi/pi-utils";
 import type { TspSpan, TspText } from "@oh-my-pi/pi-wire";
@@ -154,7 +155,9 @@ export function ModelBrowser(props: { browser: ModelBrowserState }): JSXNode {
 					if (browser.visible.length > 0) return undefined;
 					const text =
 						browser.emptyNote?.trim() ||
-						(browser.query.trim() ? "No matching models" : "No models available in this scope");
+						(browser.query.trim()
+							? "No matching models"
+							: t("ui.modelHub.noModelsInScope", "No models available in this scope"));
 					return [{ s: "muted", t: text }];
 				}}
 				virtual

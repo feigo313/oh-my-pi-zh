@@ -12,8 +12,6 @@
  * their session identity colour (`agent-identity.ts`).
  */
 import type { JSXNode } from "@oh-my-pi/pi-tui";
-import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
-import { presetSymbols } from "@oh-my-pi/pi-tui/theme/symbols";
 import { formatDuration, formatNumber, pluralize, sanitizeText } from "@oh-my-pi/pi-utils";
 import type { TspAgentProps, TspPropNode, TspSpan, TspTone } from "@oh-my-pi/pi-wire";
 import type { ConfiguredThinkingLevel } from "../../utils/render-utils";
@@ -28,7 +26,8 @@ import {
 } from "../../task/task-details";
 import { shortenPath } from "../../utils/render-utils";
 import { stripGeneratedOutputNotice } from "../../tools/output-meta-format";
-import { expandKeyLabel } from "../keys/hints";
+import { AgentThreadNodes } from "../fleet/thread";
+import type { FleetView } from "../fleet/types";
 import { ErrorText, NoteText } from "./agent-common";
 import type { ToolPresenter, ToolResult, ToolView, ToolViewState } from "./contract";
 import { registerToolPresenter } from "./registry";
@@ -45,7 +44,7 @@ import {
 	runTally,
 	taskSummary,
 } from "./task/model";
-import { type Line, linesToSpans, nestedResultLines, type RowContext, toolCallDetail } from "./task/rows";
+import { toolCallDetail } from "./task/rows";
 import { t } from "../../i18n";
 
 /** What the task look draws from (`term.task`). */
@@ -69,6 +68,8 @@ interface TaskRenderContext {
 	readonly hasResult?: boolean;
 	readonly nowMs?: number;
 	readonly frozen?: boolean;
+	/** The session's fleet: an agent's unfolded thread. */
+	readonly fleet?: FleetView;
 }
 
 function renderContextOf(state: ToolViewState): TaskRenderContext {
@@ -130,6 +131,7 @@ interface DescribeState {
 	readonly expanded: boolean;
 	readonly background: boolean;
 	readonly seen: Set<object>;
+	readonly fleet: FleetView | undefined;
 }
 
 /** Child task snapshots an agent carries, as nested agent nodes. */
@@ -161,6 +163,8 @@ function progressAgent(progress: AgentProgress, state: DescribeState, depth: num
 	const { nowMs } = state;
 	const running = progress.status === "running";
 	const status: TspAgentProps["status"] = progress.status === "completed" ? "done" : progress.status;
+	// Only top-level rows unfold: a nested agent's thread lives in its parent's transcript.
+	const thread = depth === 0 ? state.fleet?.thread(progress.id) : undefined;
 	const tool =
 		running && progress.currentTool
 			? {
@@ -214,7 +218,9 @@ function progressAgent(progress: AgentProgress, state: DescribeState, depth: num
 			badges={state.background ? [{ text: "background" }] : undefined}
 			depth={depth > 0 ? depth : undefined}
 			collapsible
-			collapsed={!state.expanded}
+			collapsed={!state.expanded && !thread}
+			open={thread ? true : undefined}
+			propReveal={thread && thread.reveal > 0 ? thread.reveal : undefined}
 			hovercard={assignment}
 		>
 			<Assignment node={assignment} />
@@ -225,6 +231,7 @@ function progressAgent(progress: AgentProgress, state: DescribeState, depth: num
 					)
 				: undefined}
 			{nestedAgents(progress, state, depth)}
+			{thread && <AgentThreadNodes id={progress.id} thread={thread} />}
 		</agent>
 	);
 }
@@ -233,6 +240,7 @@ function resultAgent(result: SingleResult, state: DescribeState, depth: number):
 	const outcome = resultOutcome(result);
 	const { aborted, mergeFailed, success } = outcome;
 	const status: TspAgentProps["status"] = aborted ? "aborted" : success || mergeFailed ? "done" : "failed";
+	const thread = depth === 0 ? state.fleet?.thread(result.id) : undefined;
 	const output = sanitizeText(stripGeneratedOutputNotice(outcome.output)).trim();
 	const badges: { text: string; tone?: TspTone }[] = [];
 	if (state.background) badges.push({ text: "background" });
@@ -269,7 +277,9 @@ function resultAgent(result: SingleResult, state: DescribeState, depth: number):
 			badges={badges.length > 0 ? badges : undefined}
 			depth={depth > 0 ? depth : undefined}
 			collapsible
-			collapsed={!state.expanded}
+			collapsed={!state.expanded && !thread}
+			open={thread ? true : undefined}
+			propReveal={thread && thread.reveal > 0 ? thread.reveal : undefined}
 			hovercard={assignment}
 		>
 			<Assignment node={assignment} />
@@ -288,6 +298,7 @@ function resultAgent(result: SingleResult, state: DescribeState, depth: number):
 			{result.stderr.trim() && !success ? <ansi text={result.stderr} preview={{ lines: 6 }} /> : undefined}
 			{artifacts.length > 0 ? <kv items={artifacts} /> : undefined}
 			{nestedAgents(result, state, depth)}
+			{thread && <AgentThreadNodes id={result.id} thread={thread} />}
 		</agent>
 	);
 }
@@ -362,7 +373,10 @@ function resultView(
 		isError: result.isError === true,
 		isPartial: state.isPartial,
 	});
-	if (!details) {
+	// An aborted or synthetic TASK result persists details without `results`
+	// (`{}`, `{"__synthetic":true,…}`): render it as the plain result, or the
+	// task card throws on the missing list and a session holding one cannot resume.
+	if (!isTaskToolDetails(details)) {
 		const fallback = text.trim();
 		if (result.isError) {
 			return {
@@ -383,6 +397,7 @@ function resultView(
 		expanded: state.expanded,
 		background: details.async !== undefined,
 		seen: new Set(),
+		fleet: renderContextOf(state).fleet,
 	};
 	const agents = agentNodes(details, describe, 0);
 	const tally = runTally(details.results);
@@ -425,33 +440,3 @@ export const taskPresenter: ToolPresenter<Partial<TaskParams>, TaskToolDetails> 
 };
 
 registerToolPresenter("task", taskPresenter);
-
-/** Glyphs of nested rows sent natively (the terminal look draws its theme's). */
-const UNICODE_SYMBOLS = presetSymbols("unicode");
-
-/**
- * Settled child task snapshots as a tree of agent rows (the task card's
- * nested results; the `task` subprocess view): one `text` node, its rows as
- * spans; the terminal look (`omp.task.nested`) redraws them with the theme's
- * glyphs and agent identity colours.
- */
-export function NestedTaskResults(props: {
-	readonly snapshots: readonly TaskToolDetails[];
-	readonly expanded: boolean;
-}): JSXNode {
-	const cx: RowContext = {
-		glyph: key => UNICODE_SYMBOLS[key] ?? "",
-		expandKey: () => expandKeyLabel(currentTheme()),
-		expanded: props.expanded,
-		nowMs: Date.now(),
-		frozen: false,
-	};
-	const lines: Line[] = nestedResultLines(cx, props.snapshots, Number.POSITIVE_INFINITY);
-	return (
-		<text
-			spans={linesToSpans(lines)}
-			wrap="word"
-			term={{ role: "omp.task.nested", snapshots: props.snapshots, expanded: props.expanded }}
-		/>
-	);
-}

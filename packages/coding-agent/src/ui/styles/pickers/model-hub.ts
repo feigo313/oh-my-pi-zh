@@ -8,6 +8,7 @@
  * Its widget routes the pointer to {@link ModelHubState.routeMouse}.
  */
 import { ThinkingLevel } from "@oh-my-pi/pi-agent-core";
+import type { ModelKind } from "@oh-my-pi/pi-catalog/types";
 import type { UiNode } from "@oh-my-pi/pi-tui";
 import { defineRolePainter, type Hit, type PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { defineRoleWidget } from "@oh-my-pi/pi-tui/term/widgets";
@@ -20,6 +21,7 @@ import {
 	compactionConfirmPending,
 	MODEL_KIND_TABS,
 	type ModelHubState,
+	NAME_INPUT_HINT,
 	ROLE_TABS,
 	type SidebarEntry,
 	type StripState,
@@ -102,7 +104,10 @@ function statusRow(theme: Theme, hub: ModelHubState, width: number): string {
 		const info = hub.source.getRoleInfo(assigning.role);
 		const label = theme.style("accent strong", info.tag ?? info.name ?? assigning.role);
 		if (assigning.kind === "fallback") {
-			const verb = assigning.index === null ? "Adding fallback for" : "Replacing fallback of";
+			const verb =
+				assigning.index === null
+					? t("ui.modelHub.addingFallbackForVerb", "Adding fallback for")
+					: t("ui.modelHub.replacingFallbackOfVerb", "Replacing fallback of");
 			return cut(
 				`${theme.style("accent", ` ${verb} `)}${label}${theme.style("accent", ` — ${enter} picks the fallback model, ${cancel} cancels`)}`,
 			);
@@ -112,7 +117,7 @@ function statusRow(theme: Theme, hub: ModelHubState, width: number): string {
 		);
 	}
 	const entry = hub.activeEntry();
-	const scoped = hub.scoped ? " · --models scope" : "";
+	const scoped = hub.scoped ? t("ui.modelHub.presetScopedSuffix", " · --models scope") : "";
 	if (hub.configError && entry.kind !== "provider") return cut(theme.style("error", ` ${hub.configError}`));
 	let text: string;
 	switch (entry.kind) {
@@ -130,7 +135,7 @@ function statusRow(theme: Theme, hub: ModelHubState, width: number): string {
 					: `${entry.label} · ${entry.annotation ?? "0"} models${scoped}`;
 			break;
 		default:
-			text = `All available models${scoped}`;
+			text = `${t("ui.modelHub.allAvailableModels", "All available models")}${scoped}`;
 	}
 	return cut(theme.style("muted", ` ${text}`));
 }
@@ -152,16 +157,12 @@ function rolesView(theme: Theme, hub: ModelHubState, width: number, rows: number
 			: `${keyLabels(theme, ["ctrl+left", "ctrl+right"])} · ${keyLabels(theme, ["p", "shift+p"])}`;
 	const preset =
 		names.length > 0
-			? `   ${theme.style("dim", "Preset:")} ${active ? theme.style("accent", active) : theme.style("muted", "custom")}  ${theme.style("dim", presetKeys)}`
+			? `   ${theme.style("dim", t("ui.modelHub.presetLabel", "Preset:"))} ${active ? theme.style("accent", active) : theme.style("muted", t("ui.modelHub.presetCustom", "custom"))}  ${theme.style("dim", presetKeys)}`
 			: "";
-	const tabs = segmentTrack(
-		theme,
-		ROLE_TABS.map(tab => (tab === "kind" ? "kinds" : tab)),
-		Math.max(0, ROLE_TABS.indexOf(hub.roleTab)),
-	);
+	const tabs = segmentTrack(theme, ROLE_TABS.map(roleTabLabel), Math.max(0, ROLE_TABS.indexOf(hub.roleTab)));
 	const lines = [
 		cut(
-			`${theme.style("dim", " Roles:")} ${tabs}  ${theme.style("dim", keyLabels(theme, ["alt+left", "alt+right"]))}${preset}`,
+			`${theme.style("dim", t("ui.modelHub.roles", " Roles:"))} ${tabs}  ${theme.style("dim", keyLabels(theme, ["alt+left", "alt+right"]))}${preset}`,
 		),
 	];
 	let tagWidth = 0;
@@ -185,7 +186,10 @@ function rolesView(theme: Theme, hub: ModelHubState, width: number, rows: number
 				continue;
 			case "newRole":
 			case "newFallback": {
-				const label = row.kind === "newRole" ? "+ New role…" : "+ New fallback…";
+				const label =
+					row.kind === "newRole"
+						? t("ui.modelHub.newRole", "+ New role…")
+						: t("ui.modelHub.newFallback", "+ New fallback…");
 				lines.push(
 					finishRow(theme, ` ${cursor} ${theme.style(selected ? "accent" : "dim", label)}`, width, hovered),
 				);
@@ -304,6 +308,42 @@ function lockedView(theme: Theme, hub: ModelHubState, entry: SidebarEntry, width
 	return lines.slice(0, rows);
 }
 
+/** The kind strip renders labels, not ids: the id stays the value the hub keys off, and the
+ * English fallback is exactly what the strip printed before, so `OMP_LANG=en` is unchanged. */
+function kindTabLabel(kind: "all" | ModelKind): string {
+	switch (kind) {
+		case "all":
+			return t("ui.modelHub.kind.all", "all");
+		case "chat":
+			return t("ui.modelHub.kind.chat", "chat");
+		case "tiny":
+			return t("ui.modelHub.kind.tiny", "tiny");
+		case "image":
+			return t("ui.modelHub.kind.image", "image");
+		case "tts":
+			return t("ui.modelHub.kind.tts", "tts");
+		case "stt":
+			return t("ui.modelHub.kind.stt", "stt");
+		case "search":
+			return t("ui.modelHub.kind.search", "search");
+		case "judge":
+			return t("ui.modelHub.kind.judge", "judge");
+		case "embedding":
+			return t("ui.modelHub.kind.embedding", "embedding");
+		case "rerank":
+			return t("ui.modelHub.kind.rerank", "rerank");
+		case "video":
+			return t("ui.modelHub.kind.video", "video");
+	}
+}
+
+/** The roles strip's tab labels; same rule — ids stay data, only the label is localized. */
+function roleTabLabel(tab: (typeof ROLE_TABS)[number]): string {
+	if (tab === "all") return t("ui.modelHub.tab.all", "all");
+	if (tab === "chat") return t("ui.modelHub.tab.chat", "chat");
+	return t("ui.modelHub.tab.kindsCap", "kinds");
+}
+
 /** The body pane: status row, then the active view. */
 function bodyRows(theme: Theme, hub: ModelHubState, width: number, rows: number): string[] {
 	const lines = [statusRow(theme, hub, width)];
@@ -311,10 +351,14 @@ function bodyRows(theme: Theme, hub: ModelHubState, width: number, rows: number)
 	if (hub.rolesView()) lines.push(...rolesView(theme, hub, width, rows - 1));
 	else if (hub.lockedView()) lines.push(...lockedView(theme, hub, entry, width, rows - 1));
 	else {
-		const kinds = segmentTrack(theme, MODEL_KIND_TABS, Math.max(0, MODEL_KIND_TABS.indexOf(hub.modelKindTab)));
+		const kinds = segmentTrack(
+			theme,
+			MODEL_KIND_TABS.map(kindTabLabel),
+			Math.max(0, MODEL_KIND_TABS.indexOf(hub.modelKindTab)),
+		);
 		lines.push(
 			truncate(
-				` ${theme.style("dim", "Kind:")} ${kinds}  ${theme.style("dim", keyLabels(theme, ["alt+left", "alt+right"]))}`,
+				` ${theme.style("dim", t("ui.modelHub.kinds", "Kind:"))} ${kinds}  ${theme.style("dim", keyLabels(theme, ["alt+left", "alt+right"]))}`,
 				width,
 				theme.symbols.ellipsis,
 			),
@@ -376,42 +420,104 @@ export function footerHint(theme: Theme, hub: ModelHubState): string {
 	const assigning = hub.assigning;
 	if (assigning !== null) {
 		if (hub.focus === "scope")
-			return `${enterRight} models · ${upDown} providers · type to search · ${kind} kind · ${cancel} cancel`;
-		const browse = `${upDown} models · ${left} providers · type to search · ${kind} kind · ${cancel} cancel`;
-		const pick =
-			assigning.kind === "fallback"
-				? "pick fallback"
-				: assigning.kind === "fallbackKey"
-					? "pick the protected model"
-					: "assign";
-		return `${enter} ${pick} · ${browse}`;
+			return `${enterRight} ${t("ui.modelHub.footerModels", "models")} · ${upDown} providers · type to search · ${kind} kind · ${cancel} cancel`;
+		const browse = `${upDown} ${t("ui.modelHub.footerModels", "models")} · ${left} providers · type to search · ${kind} kind · ${cancel} cancel`;
+		// Each of these keys carries the whole footer: the Chinese reads `回车分配 · ↑/↓ 切换模型 …`, so
+		// the line is returned from the key alone rather than re-assembled from parts (v19.0.1-zh form).
+		if (assigning.kind === "fallback")
+			return t("ui.modelHub.footerFallback", "{enter} pick fallback · {browse}", { enter, browse });
+		if (assigning.kind === "fallbackKey")
+			return t("ui.modelHub.footerProtected", "{enter} pick the protected model · {browse}", { enter, browse });
+		return t("ui.modelHub.footerAssign", "{enter} assign · {browse}", { enter, browse });
 	}
 	const entry = hub.activeEntry();
 	if (entry.kind === "roles") {
 		const presets = hub.presets().names.length > 0;
 		if (hub.focus !== "list")
-			return `${upDown} providers · ${enterRight} roles · ${kind} tabs${presets ? ` · ${keyLabels(theme, ["ctrl+left", "ctrl+right"])} preset` : ""} · ${cancel} close`;
+			return t(
+				"ui.modelHub.footerRolesPreview",
+				"{upDown} providers · {enterRight} roles · {altLeftRight} tabs{presets} · {cancel} close",
+				{
+					upDown,
+					enterRight,
+					altLeftRight: kind,
+					presets: presets
+						? ` · ${t("ui.modelHub.footerPresetSuffix", "{keys} preset", { keys: keyLabels(theme, ["ctrl+left", "ctrl+right"]) })}`
+						: "",
+					cancel,
+				},
+			);
 		// A live query takes printable keys, so the letter commands rest.
 		if (hub.browser.query.length > 0)
-			return `${upDown} rows · ${enter} pick · type to search · ${left} providers · ${cancel} close`;
+			return t(
+				"ui.modelHub.footerQuery",
+				"{upDown} rows · {enter} pick · {search} · {left} providers · {cancel} close",
+				{
+					upDown,
+					enter,
+					search: t("ui.modelHub.footerSearch", "type to search"),
+					left,
+					cancel,
+				},
+			);
 		const row = hub.rolesRows[hub.roleIndex];
-		const compaction = hub.callbacks.onCompactionPointChange && hub.roleRowModel() ? " · k compaction limit" : "";
+		const compaction =
+			hub.callbacks.onCompactionPointChange && hub.roleRowModel()
+				? ` · ${t("ui.modelHub.footerCompactionLimit", "{k} compaction limit", { k: keyLabel(theme, "k") })}`
+				: "";
 		if (row?.kind === "fallback") {
-			const thinking = hub.resolveFallbackEntry(row.role, row.chainIndex) ? " · t thinking" : "";
-			return `${upDown} rows · ${enter} replace · f add another · x remove${thinking}${compaction} · [/] reorder · ${left} providers`;
+			const thinking = hub.resolveFallbackEntry(row.role, row.chainIndex)
+				? ` · ${t("ui.modelHub.footerThinkingHint", "{t} thinking", { t: keyLabel(theme, "t") })}`
+				: "";
+			return t(
+				"ui.modelHub.footerFallbackRow",
+				"{upDown} rows · {enter} replace · {f} add another · {x} remove{thinking}{compaction} · [/] reorder · {left} providers",
+				{ upDown, enter, f: keyLabel(theme, "f"), x: keyLabel(theme, "x"), thinking, compaction, left },
+			);
 		}
 		if (row?.kind === "chainKey")
-			return `${upDown} rows · ${keyLabels(theme, ["enter", "f"])} add fallback · x clear chain · ${left} providers`;
+			return t(
+				"ui.modelHub.footerChainKey",
+				"{upDown} rows · {enterF} add fallback · {x} clear chain · {left} providers",
+				{
+					upDown,
+					enterF: keyLabels(theme, ["enter", "f"]),
+					x: keyLabel(theme, "x"),
+					left,
+				},
+			);
 		if (row?.kind === "newFallback")
 			return t(
 				"ui.modelHub.footerNewChain",
 				"{upDown} rows · {enter} new model/provider fallback chain · {left} providers",
 				{ upDown: upDown, enter: enter, left: left },
 			);
-		const thinking = row?.kind === "role" && hub.roleThinkingTarget(row.role) ? " · t thinking" : "";
-		const save = hub.callbacks.onSavePreset ? " · s save preset" : "";
-		const switchPreset = presets ? ` · ${keyLabels(theme, ["p", "shift+p"])} preset` : "";
-		return `${upDown} rows · ${enter} pick · f fallback · x clear${thinking}${compaction} · c cycle · [/] reorder · n new${save}${switchPreset}`;
+		const thinking =
+			row?.kind === "role" && hub.roleThinkingTarget(row.role)
+				? ` · ${t("ui.modelHub.footerThinkingHint", "{t} thinking", { t: keyLabel(theme, "t") })}`
+				: "";
+		const savePreset = hub.callbacks.onSavePreset
+			? ` · ${t("ui.modelHub.footerSavePreset", "{s} save preset", { s: keyLabel(theme, "s") })}`
+			: "";
+		const switchPreset = presets
+			? ` · ${t("ui.modelHub.footerPresetSuffix", "{keys} preset", { keys: keyLabels(theme, ["p", "shift+p"]) })}`
+			: "";
+		return t(
+			"ui.modelHub.footerRows",
+			"{upDown} rows · {enter} pick · {f} fallback · {x} clear{thinking}{compaction} · {c} cycle · [/] reorder · {n} new{savePreset}{switchPreset}",
+			{
+				upDown,
+				enter,
+				f: keyLabel(theme, "f"),
+				x: keyLabel(theme, "x"),
+				thinking,
+				compaction,
+				c: keyLabel(theme, "c"),
+				n: keyLabel(theme, "n"),
+				savePreset,
+				switchPreset,
+			},
+		);
 	}
 	if (entry.kind === "provider" && entry.locked)
 		return entry.oauth
@@ -421,10 +527,16 @@ export function footerHint(theme: Theme, hub: ModelHubState): string {
 					cancel: cancel,
 				})
 			: t("ui.modelHub.footerCloseFull", "{upDown} providers · {cancel} close", { upDown: upDown, cancel: cancel });
-	const refresh = entry.kind === "provider" ? ` · ${keyLabel(theme, "f5")} refresh` : "";
+	const refresh =
+		entry.kind === "provider"
+			? ` · ${t("ui.modelHub.footerRefresh", "{f5} refresh", { f5: keyLabel(theme, "f5") })}`
+			: "";
+	const searchHint = t("ui.modelHub.footerSearch", "type to search");
+	const kindHint = t("ui.modelHub.footerKind", "{altLeftRight} kind", { altLeftRight: kind });
+	const closeHint = t("ui.modelHub.footerClosePlain", "{cancel} close", { cancel });
 	if (hub.focus === "scope")
-		return `${enterRight} models · ${upDown} providers · type to search · ${kind} kind${refresh} · ${cancel} close`;
-	return `${enter} assign roles · ${upDown} models · ${left} providers · type to search · ${kind} kind${refresh} · ${cancel} close`;
+		return `${enterRight} ${t("ui.modelHub.footerModels", "models")} · ${upDown} providers · ${searchHint} · ${kindHint}${refresh} · ${closeHint}`;
+	return `${t("ui.modelHub.footerAssignRoles", "{enter} assign roles", { enter })} · ${upDown} ${t("ui.modelHub.footerModels", "models")} · ${left} providers · ${searchHint} · ${kindHint}${refresh} · ${closeHint}`;
 }
 
 /** The open strip's footer row (and its chips' columns). */
@@ -439,17 +551,14 @@ export function stripRow(
 			strip.purpose === "compaction"
 				? t("ui.modelHub.compactionLimitLabel", "{model} limit:", { model: strip.model.id })
 				: strip.purpose === "preset"
-					? "Preset name:"
-					: "New role name:";
+					? t("ui.modelHub.presetName", "Preset name:")
+					: t("ui.modelHub.newRoleName", "New role name:");
 		// A compaction point is a few characters: a narrow field leaves room for its notice.
 		const max = strip.purpose === "compaction" ? 10 : 32;
 		const fieldWidth = Math.max(8, Math.min(max, width - visibleWidth(label) - 24));
 		const field = padTo(caretField(theme, "> ", strip.field.text, strip.field.cursor, fieldWidth), fieldWidth);
-		let hint: string;
-		if (strip.purpose === "compaction") {
-			const notice = compactionNotice(hub, strip);
-			hint = theme.style(notice.style, notice.text);
-		} else hint = theme.style("dim", "(letters, digits, - and _)");
+		const notice = strip.purpose === "compaction" ? compactionNotice(hub, strip) : nameNotice(strip);
+		const hint = theme.style(notice.style, notice.text);
 		return {
 			row: truncate(`${theme.style("accent", label)} ${field} ${hint}`, width, theme.symbols.ellipsis),
 			ranges: [],
@@ -486,6 +595,14 @@ export function compactionNotice(
 	return { text: COMPACTION_INPUT_HINT, style: "dim" };
 }
 
+/** A role or preset name field's note: why the last name was refused, else the naming rule. */
+export function nameNotice(strip: Extract<StripState, { purpose: "role" | "preset" }>): {
+	text: string;
+	style: "error" | "dim";
+} {
+	return strip.error ? { text: strip.error, style: "error" } : { text: NAME_INPUT_HINT, style: "dim" };
+}
+
 function paintHub(node: UiNode, cx: PaintContext) {
 	const theme = cx.theme;
 	const width = cx.width;
@@ -507,7 +624,7 @@ function paintHub(node: UiNode, cx: PaintContext) {
 	const footer = strip
 		? stripRow(theme, hub, strip, width - 4).row
 		: truncate(theme.style("dim", footerHint(theme, hub)), width - 4, theme.symbols.ellipsis);
-	const out = hubFrameRows(theme, width, "Models", side, pane, footer, sidebar);
+	const out = hubFrameRows(theme, width, t("ui.modelHub.models", "Models"), side, pane, footer, sidebar);
 	const hits: Hit[] = [{ row: 0, col: 0, width, height: out.length, node }];
 	return { rows: out, hits };
 }

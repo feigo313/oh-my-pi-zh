@@ -5,7 +5,7 @@
 import { register, effect, operatorValue, type SettingValueOf } from "./registry";
 import type { AuthAccountPolicies } from "@oh-my-pi/pi-ai/auth-storage";
 import { setUnpausedProviders } from "@oh-my-pi/pi-ai/oauth";
-import { authProviders } from "@oh-my-pi/pi-catalog/compat/auth";
+import { authProviders, providerDisabledReason } from "@oh-my-pi/pi-catalog/compat/auth";
 import type { cfgDefaultThinkingLevel } from "../session/settings";
 
 /** Display metadata for one model tag. */
@@ -56,16 +56,31 @@ export const cfgAuthBrokerToken = register({
 	credential: true,
 });
 
+/**
+ * Force sealing new credentials in this machine's agent.db under a master key kept in the OS
+ * credential vault on or off. Unset, a store keeps its mode: encrypted stays encrypted, plaintext
+ * stays plaintext, and a fresh store encrypts when the vault answers without prompting (never on
+ * headless hosts). Like the broker connection, read by `@oh-my-pi/pi-ai/auth-broker/discover` from
+ * env + global config.yml only; this definition owns validation, CLI, and `cfg://` display.
+ */
+export const cfgAuthEncrypt = register({
+	id: "auth.encrypt",
+	type: "boolean",
+	default: undefined,
+	env: "OMP_AUTH_ENCRYPT",
+});
+
 export const cfgAuthAccountPolicies = register({
 	id: "auth.accountPolicies",
 	type: "array",
 	default: EMPTY_AUTH_ACCOUNT_POLICIES,
 });
 
-/** Providers the auth rules pause (`disabled "<reason>"`), offered as opt-back-in choices. */
-const PAUSED_PROVIDER_CHOICES = authProviders()
-	.filter(provider => provider.disabled !== undefined)
-	.map(provider => ({ value: provider.id, label: provider.name, description: provider.disabled }));
+/** Providers the auth rules pause (`disabled "<reason>"`) as of startup, offered as opt-back-in choices. */
+const PAUSED_PROVIDER_CHOICES = authProviders().flatMap(provider => {
+	const reason = providerDisabledReason(provider.id);
+	return reason === undefined ? [] : [{ value: provider.id, label: provider.name, description: reason }];
+});
 
 /**
  * Paused providers the user turns back on, accepting the risk their pause reason names. Read
@@ -96,13 +111,6 @@ export const cfgEnabledModels = register({
 	type: "array",
 	default: EMPTY_STRING_ARRAY,
 	pathScoped: { valuesKey: "models" },
-});
-
-export const cfgEnabledProviders = register({
-	id: "enabledProviders",
-	type: "array",
-	default: EMPTY_STRING_ARRAY,
-	pathScoped: { valuesKey: "providers" },
 });
 
 export const cfgDisabledProviders = register({

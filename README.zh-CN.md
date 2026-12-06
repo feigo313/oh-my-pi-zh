@@ -8,7 +8,7 @@
 
 Language: [English](README.md) | **简体中文**
 
-- **当前对齐**：上游官方 **v19.0.1**（commit `f40f335845f`），发布为 tag `v19.0.1-zh`
+- **当前对齐**：上游官方 **v19.4.4**（commit `a9fcb2a51bc`），发布为 tag `v19.4.4-zh`
 - **发布历史与质量校验**：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - **语言切换**：`OMP_LANG=zh` 优先，其次 `~/.omp/agent/config.yml` 的 `i18n.language`；设为 `en` 即回到上游英文
 
@@ -115,7 +115,7 @@ modelRoles:
 
 ### 让路由真正好用的四个开关
 
-- **自定义提供商** — 在 `~/.omp/agent/models.yml` 中声明任何支持以下协议的服务：`openai-completions`、`openai-responses`、`openai-codex-responses`、`azure-openai-responses`、`anthropic-messages`、`bedrock-converse-stream`、`google-generative-ai`、`google-gemini-cli`、`google-vertex`、`typesafe`、`openrouter-decisions`、`openai-decisions` 或 `workers-ai-systemone`（后几个为评判类 API）。
+- **自定义提供商** — 在 `~/.omp/agent/models.yml` 中声明任何支持以下协议的服务：`openai-completions`、`openai-responses`、`openai-codex-responses`、`azure-openai-responses`、`anthropic-messages`、`bedrock-converse-stream`、`google-generative-ai`、`google-vertex`、`typesafe`、`openrouter-decisions`、`openai-decisions` 或 `workers-ai-systemone`（后几个为评判类 API）。
 - **回退链** — 在 `retry.fallbackChains` 下按角色或按模型配置回退链。当主模型返回 429 或触及配额上限时，链中下一项接管本轮剩余部分——冷却后自动恢复。
 - **按路径限定模型** — 给 `enabledModels` 和 `disabledProviders` 条目加上 `path:` 前缀，即可在某个仓库固定一组不同的模型，而无需改动全局配置。限定条目覆盖该路径及其下所有内容。
 - **轮换凭据** — 为每个提供商叠加多个 API 密钥，运行时会按会话亲和性轮换，并对每个凭据单独退避。适合一个密钥中午前就会把配额烧光的情况。
@@ -188,7 +188,7 @@ Exa 也可以通过 `/login exa` 存储 API 密钥；显式选择无密钥模式
 六个 crate，一个按平台打包的 N-API 插件。搜索、shell、AST、语法高亮、PTY、桌面控制、图像解码、BPE 计数——全部在 libuv 线程池中进程内完成。热路径上没有 fork/exec。shell 是我们自己的 bash 5.3 引擎，58 个命令行工具——coreutils、findutils、sed、jq、基于 ripgrep 的 grep、fd、diff、moreutils——被移植进 builtins crate，直接编译进 shell。
 
 - Crate：`omp-natives`、`omp-shell`、`omp-ast`、`omp-iso`、`omp-voice`、`omp-xfs`
-- 平台：`linux-x64`、`linux-arm64`、`darwin-x64`、`darwin-arm64`、`win32-x64`、`win32-arm64`——x64 同时提供 AVX2 和基线两种二进制
+- 平台：`linux-x64`、`linux-arm64`、`darwin-x64`、`darwin-arm64`、`win32-x64`、`win32-arm64`——x64 提供单个 x86-64-v2 二进制，运行时按 CPU 特性分派
 
 按 crate 统计（仅代码行）：
 
@@ -212,7 +212,7 @@ Exa 也可以通过 `/login exa` 存储 API 密钥；显式选择无密钥模式
 | keys          | Kitty 键盘协议，带 xterm 回退 · PHF 完美哈希查找                      | phf                                       |   1,740 |
 | ast           | ast-grep 模式匹配与结构化重写                                         | ast-grep-core                             |   1,510 |
 | diff          | 为工具和预览提供结构化文件 diff                                       | 自研                                      |   1,030 |
-| pty           | 为 sudo · ssh 交互式提示分配原生 PTY                                  | portable-pty                              |     630 |
+| pty           | 为 sudo · ssh 交互式提示分配原生 PTY                                  | in-tree                                   |     630 |
 | crash_handler | 原生崩溃捕获与上报                                                    | 自研                                      |     610 |
 | highlight     | 语法高亮 · 11 种语义类别 · 30+ 个别名                                 | syntect                                   |     550 |
 | appearance    | Mode 2031 + 通过 CoreFoundation FFI 实现 macOS 原生深色/浅色检测      | core-foundation                           |     450 |
@@ -303,7 +303,7 @@ omp 派生自 [Mario Zechner](https://github.com/mariozechner) 的 [Pi](https://
 
 ### 自动发现
 
-首次运行时，omp 会继承磁盘上已有的一切：来自 `.claude`、`.cursor`、`.windsurf`、`.gemini`、`.codex`、`.cline`、`.github/copilot` 和 `.vscode` 的规则、技能和 MCP 服务器。无需迁移脚本。
+omp 会从 `.claude`、`.codex`、`.opencode`/`opencode.json`、`.agents`，以及单独的 `AGENTS.md`/`CLAUDE.md` 里读取项目级上下文、技能、命令和 MCP 服务器。其他工具放在主目录里的配置，omp 一概不读。
 
 ### 可扩展性
 

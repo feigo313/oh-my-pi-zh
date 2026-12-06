@@ -7,13 +7,13 @@ import {
 	formatEstimatedCost,
 	formatFolder,
 	formatInteger,
-	formatMessageCost,
 	formatRelativeTime,
 	formatTimestamp,
 } from "../data/formatters";
 import { useQuery } from "../data/query";
 import { rangeMeta } from "../data/range";
 import { type RequestStatus, requestStatus, summarizeRequests } from "../data/view-models";
+import { REQUEST_COST_COLUMN, RequestTable } from "../ui/RequestTable";
 import { useTranslation } from "../i18n";
 import type { MessageStats, TimeRange } from "../types";
 import {
@@ -29,7 +29,6 @@ import {
 	Skeleton,
 	Stat,
 	StatGrid,
-	Table,
 	TableSkeleton,
 } from "../ui";
 import { requestStatusLabel, REQUEST_STATUS } from "../ui/RequestDrawer";
@@ -139,14 +138,7 @@ export function RequestsRoute({ active, range, onRequestClick }: RequestsRoutePr
 				sort: row => row.usage.output,
 				render: row => <span className="num">{formatCompact(row.usage.output, locale)}</span>,
 			},
-			{
-				key: "cost",
-				header: t("common.cost"),
-				title: t("costs.apiEquivalent"),
-				align: "right",
-				sort: row => row.usage.cost.total,
-				render: row => <span className="num">{formatMessageCost(row, 4)}</span>,
-			},
+			{ ...REQUEST_COST_COLUMN, header: t("common.cost"), title: t("costs.apiEquivalent") },
 			{
 				key: "duration",
 				header: t("common.duration"),
@@ -315,14 +307,11 @@ export function RequestsRoute({ active, range, onRequestClick }: RequestsRoutePr
 			>
 				<QueryView query={log} skeleton={<TableSkeleton rows={12} />}>
 					{() => (
-						<Table
+						<RequestTable
 							rows={filtered}
-							rowKey={row => row.id ?? `${row.sessionFile}:${row.entryId}`}
-							onRowClick={row => row.id !== undefined && onRequestClick(row.id)}
 							columns={columns}
-							initialSort={{ key: "time", dir: "desc" }}
 							limit={100}
-							dense
+							onRequestClick={onRequestClick}
 							empty={
 								<EmptyState
 									title={

@@ -843,6 +843,7 @@
 	"ui.modelHub.pickFallbackCancel": "Enter 选择回退模型，Esc 取消",
 	"ui.modelHub.presetAutoSuffix": " · 已清除的角色回退到自动选择",
 	"ui.modelHub.presetCustom": "自定义",
+	"ui.modelHub.presetLabel": "预设：",
 	"ui.modelHub.presetName": "预设名称：",
 	"ui.modelHub.presetNameInline": "预设名称 ",
 	"ui.modelHub.presetPrefix": "预设 ",

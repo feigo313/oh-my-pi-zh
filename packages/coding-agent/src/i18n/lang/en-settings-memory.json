@@ -9,6 +9,8 @@
   "settings.hindsight.autoRecall.label": "Hindsight Auto Recall",
   "settings.hindsight.autoRetain.description": "Retain transcript every N turns and at session boundaries",
   "settings.hindsight.autoRetain.label": "Hindsight Auto Retain",
+  "settings.hindsight.globalScope.description": "Let retain and learn take scope: global, which stores a memory without the project tag so every project recalls it. Needs global or per-project-tagged scoping",
+  "settings.hindsight.globalScope.label": "Hindsight Global Scope",
   "settings.hindsight.recallBudget.description": "Recall budget for Hindsight memory queries",
   "settings.hindsight.recallBudget.label": "Hindsight Recall Budget",
   "settings.hindsight.recallBudget.options.high.description": "More memories recalled",

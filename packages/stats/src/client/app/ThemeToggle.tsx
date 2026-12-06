@@ -1,6 +1,7 @@
 import { type LucideIcon, Monitor, Moon, Sun } from "lucide-react";
+import type { ButtonHTMLAttributes } from "react";
+import type { ThemePreference, ThemeStore } from "../theme-store";
 import { useTranslation } from "../i18n";
-import { type ThemePreference, useThemePreference } from "../useSystemTheme";
 
 const NEXT_PREFERENCE: Record<ThemePreference, ThemePreference> = {
 	system: "light",
@@ -14,27 +15,31 @@ const PREFERENCE_ICON: Record<ThemePreference, LucideIcon> = {
 	dark: Moon,
 };
 
-/** Cycles system → light → dark. */
-export function ThemeToggle() {
-	const { t } = useTranslation();
-	const { preference, setPreference } = useThemePreference();
-	const Icon = PREFERENCE_ICON[preference];
+/** Props for {@link ThemeToggle}; remaining button attributes style the host app's button. */
+export interface ThemeToggleProps extends Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	"type" | "onClick" | "aria-label" | "title"
+> {
+	store: ThemeStore;
+	iconSize: number;
+}
 
-	const nextPreference = NEXT_PREFERENCE[preference];
-	const nextLabelKey = `theme.${nextPreference}` as const;
-	const nextLabel = t(nextLabelKey);
+/** Cycles `store`'s preference system → light → dark; shared by the stats and collab shells. */
+export function ThemeToggle({ store, iconSize, ...buttonProps }: ThemeToggleProps) {
+	const { t } = useTranslation();
+	const { preference, setPreference } = store.useThemePreference();
+	const Icon = PREFERENCE_ICON[preference];
+	const label = t(`theme.${preference}`);
 
 	return (
 		<button
+			{...buttonProps}
 			type="button"
-			className="btn"
-			data-variant="ghost"
-			data-icon="true"
-			onClick={() => setPreference(nextPreference)}
-			aria-label={t("theme.switchHint", { theme: nextLabel })}
-			title={t("theme.switchHint", { theme: nextLabel })}
+			onClick={() => setPreference(NEXT_PREFERENCE[preference])}
+			aria-label={t("theme.switchHint", { theme: label })}
+			title={t("theme.switchHint", { theme: label })}
 		>
-			<Icon size={15} />
+			<Icon size={iconSize} />
 		</button>
 	);
 }

@@ -14,6 +14,7 @@ const translations: Record<Locale, Record<string, string>> = {
 		"nav.title": "OH MY PI",
 		"nav.subtitle": "Observability",
 		// Common metrics (v18.2.6 additions)
+		"common.aiCredits": "AI credits",
 		"common.model": "Model",
 		"common.other": "Other",
 		"common.requests": "Requests",
@@ -887,6 +888,7 @@ const translations: Record<Locale, Record<string, string>> = {
 		"providers.tooltip.tokenShare": "Fraction of all tokens in range",
 		"providers.tooltip.avgThroughput": "Average output throughput",
 		"providers.tooltip.premium": "Premium requests (subscription multiplier units)",
+		"providers.tooltip.aiCredits": "Server-reported GitHub Copilot AI credits; a dash when no request reported any",
 		"providers.tooltip.accounts": "Accounts with at least one snapshot for this window in range",
 		"providers.tooltip.resets": "Window resets observed (drops in used fraction)",
 		"providers.tooltip.tooLittleConsumed": "Too little of the window was consumed to extrapolate",
@@ -907,6 +909,7 @@ const translations: Record<Locale, Record<string, string>> = {
 		"nav.title": "OH MY PI",
 		"nav.subtitle": "可观测性",
 		// Common metrics (v18.2.6 additions)
+		"common.aiCredits": "AI 额度",
 		"common.model": "模型",
 		"common.other": "其他",
 		"common.requests": "请求数",
@@ -1763,6 +1766,7 @@ const translations: Record<Locale, Record<string, string>> = {
 		"providers.tooltip.tokenShare": "占此范围内全部 tokens 的比例",
 		"providers.tooltip.avgThroughput": "平均输出吞吐量",
 		"providers.tooltip.premium": "高级请求（订阅倍数单位）",
+		"providers.tooltip.aiCredits": "服务端上报的 GitHub Copilot AI 额度；没有任何请求上报该数值时显示短横线",
 		"providers.tooltip.accounts": "此范围内至少有一条该窗口快照的账号数",
 		"providers.tooltip.resets": "观察到的窗口重置（使用比例下降）",
 		"providers.tooltip.tooLittleConsumed": "该窗口消耗过少，无法外推",

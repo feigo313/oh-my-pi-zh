@@ -9,9 +9,8 @@
  */
 import type { SourceMeta } from "../../capability/types";
 import { shortenPath } from "../../utils/render-utils";
-import { parseCommandArgs } from "../../utils/command-args";
-import { t } from "../../i18n";
 import type { InteractiveModeContext } from "../types";
+import { t } from "../../i18n";
 import { ruledTextView } from "./command-views";
 
 export type ScopeValue = "project" | "user";
@@ -26,44 +25,6 @@ export function readScopeFlag(value: string | undefined): ScopeFlagResult {
 		return { ok: false, error: t("cli.mcp.invalidScope", "Invalid --scope value. Use project or user.") };
 	}
 	return { ok: true, scope: value };
-}
-
-export type RemoveArgs = { name: string | undefined; scope: ScopeValue };
-
-export type ParseRemoveResult = { ok: true; value: RemoveArgs } | { ok: false; error: string };
-
-/**
- * Parse the argument tail of `/<cmd> remove <name> [--scope project|user]`.
- *
- * `rest` is the text after the subcommand keyword. The caller is responsible
- * for emitting the command-specific "<entity> name required" usage hint when
- * `value.name` is undefined.
- */
-export function parseRemoveArgs(rest: string): ParseRemoveResult {
-	const tokens = parseCommandArgs(rest);
-
-	let name: string | undefined;
-	let scope: ScopeValue = "project";
-	let i = 0;
-
-	if (tokens.length > 0 && !tokens[0].startsWith("-")) {
-		name = tokens[0];
-		i = 1;
-	}
-
-	while (i < tokens.length) {
-		const token = tokens[i];
-		if (token === "--scope") {
-			const r = readScopeFlag(tokens[i + 1]);
-			if (!r.ok) return { ok: false, error: r.error };
-			scope = r.scope;
-			i += 2;
-			continue;
-		}
-		return { ok: false, error: t("cli.mcp.unknownOption", "Unknown option: {option}", { option: token }) };
-	}
-
-	return { ok: true, value: { name, scope } };
 }
 
 /**

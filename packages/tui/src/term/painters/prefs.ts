@@ -15,6 +15,7 @@
  * a role painter; such nodes are theirs to draw and drive (the widget leaves
  * them alone).
  */
+import { segmentGraphemes } from "@oh-my-pi/pi-utils/graphemes";
 import type { TspPrefsControl, TspPrefsProps, TspPrefsRow } from "@oh-my-pi/pi-wire";
 import type { UiNode } from "../../node";
 import { tuiT } from "../../i18n-host";
@@ -23,8 +24,9 @@ import { sliceCells, spaces, truncate, visibleWidth, wrap } from "../../text/wid
 import { type Block, definePainter, type Hit, type PaintContext } from "../paint";
 import { type WidgetAction, widgetKeys } from "../keymap";
 import "../widgets/prefs";
-import { nodeState } from "./state";
+import { nodeState } from "../widgets";
 import {
+	findPrefsRow,
 	isSearching,
 	menuOptions,
 	PREFS_HOVER,
@@ -42,7 +44,7 @@ import {
 	selectedRow,
 } from "./prefs-model";
 import { styledText } from "./layout";
-import { keyCaps } from "./picker";
+import { keyCapsFor } from "./picker";
 import { type TabStripItem, tabBar } from "./tabs";
 
 /** Role of the child previewing the status line (drawn under the Appearance rows). */
@@ -249,7 +251,7 @@ export function inputLine(text: string, cursor: number, width: number, prompt = 
 	const atEnd = at >= text.length;
 	const shown = atEnd ? `${text} ` : text;
 	// Keep the caret inside the window: drop leading cells until it fits.
-	const graphemes = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(shown)];
+	const graphemes = [...segmentGraphemes(shown)];
 	let caret = graphemes.findIndex(g => g.index >= at);
 	if (caret < 0) caret = graphemes.length - 1;
 	let start = 0;
@@ -550,8 +552,8 @@ function choiceEditor(
 		preview,
 		control: list.rows,
 		hint: `  ${tuiT("ui.settings.selectHint", "{confirm} to select · {cancel} to go back", {
-			confirm: caps("select.confirm"),
-			cancel: caps("select.cancel"),
+			confirm: caps(theme, "select.confirm"),
+			cancel: caps(theme, "select.cancel"),
 		})}`,
 	});
 	return {
@@ -586,10 +588,10 @@ function multiEditor(
 		control.options.findIndex(candidate => candidate.value === option),
 	);
 	const list = selectList(theme, options, selected, width, MULTI_ROWS, hover);
-	const back = `${caps("select.cancel")} to go back`;
+	const back = `${caps(theme, "select.cancel")} to go back`;
 	const hint = ordered
-		? `  Click to toggle · drag selected items to reorder · ←/→ move · 1-9 place · ${back}`
-		: `  Click/${caps("select.confirm")}/␣ to toggle · ${back}`;
+		? `  Click to toggle · drag selected items to reorder · ${keyCapsFor(theme, ["left", "right"])} move · 1-9 place · ${back}`
+		: `  ${["Click", caps(theme, "select.confirm"), keyCapsFor(theme, ["space"])].filter(part => part !== "").join("/")} to toggle · ${back}`;
 	const field = formField(theme, width, { label: row.label, description: row.hint, control: list.rows, hint });
 	return {
 		rows: field.rows,
@@ -613,8 +615,8 @@ function textEditor(
 		control: [inputLine(draft, cursor ?? draft.length, width)],
 		error,
 		hint: `  ${tuiT("ui.settings.saveHint", "{submit} to save · {cancel} to cancel · Clear field to unset", {
-			submit: caps("select.confirm"),
-			cancel: caps("select.cancel"),
+			submit: caps(theme, "select.confirm"),
+			cancel: caps(theme, "select.cancel"),
 		})}`,
 	});
 	return { rows: field.rows };
@@ -622,19 +624,24 @@ function textEditor(
 
 // ─── Footer ─────────────────────────────────────────────────────────────────
 
-/** The primary key of a widget action as keycaps (`⎋`), as the keymap binds it. */
-function caps(action: WidgetAction): string {
+/** The primary key of a widget action as `theme`'s keycaps (`⎋`, `Esc` in ascii), as the keymap binds it. */
+function caps(theme: Theme, action: WidgetAction): string {
 	const [key] = widgetKeys(action);
-	if (key === undefined) return "";
-	return keyCaps(key.endsWith("+") ? [...key.slice(0, -1).split("+").slice(0, -1), "+"] : key.split("+"));
+	return key === undefined ? "" : keyCapsFor(theme, [key]);
 }
 
-function footerHint(props: TspPrefsProps, term: PrefsTerm | undefined, runs: readonly PrefsRun[]): string {
+function footerHint(
+	theme: Theme,
+	props: TspPrefsProps,
+	term: PrefsTerm | undefined,
+	runs: readonly PrefsRun[],
+): string {
 	if (term?.hint !== undefined) return term.hint;
-	const confirm = caps("select.confirm");
-	const cancel = caps("select.cancel");
-	const tab = "⇥";
-	const switchTabs = "←/→";
+	const confirm = caps(theme, "select.confirm");
+	const cancel = caps(theme, "select.cancel");
+	const tab = keyCapsFor(theme, ["tab"]);
+	const switchTabGlyph = keyCapsFor(theme, ["left", "right"]);
+	const space = keyCapsFor(theme, ["space"]);
 	if (isSearching(props))
 		return tuiT("ui.settings.footer.search", "{confirm} to change · {tab} to jump tabs · {cancel} to exit search", {
 			confirm,
@@ -647,18 +654,24 @@ function footerHint(props: TspPrefsProps, term: PrefsTerm | undefined, runs: rea
 		return tuiT(
 			"ui.settings.footer.sectionFocus",
 			"{sections} to jump sections · {tab}/{confirm} to settings · {switchTabs} to switch tabs · {cancel} to close",
-			{ sections: `${caps("select.up")}/${caps("select.down")}`, tab, confirm, switchTabs, cancel },
+			{
+				sections: [caps(theme, "select.up"), caps(theme, "select.down")].filter(part => part !== "").join("/"),
+				tab,
+				confirm,
+				switchTabs: switchTabGlyph,
+				cancel,
+			},
 		);
 	const nav =
 		runs.length >= 2
 			? tuiT("ui.settings.footer.withSectionsNav", "{tab} to jump sections · {switchTabs} to switch tabs", {
 					tab,
-					switchTabs,
+					switchTabs: switchTabGlyph,
 				})
 			: tuiT("ui.settings.footer.withoutSectionsNav", "{tab} to switch tabs", { tab });
 	return tuiT("ui.settings.footer.main", "{confirm}/{space} to change · {nav} · Type to search · {cancel} to close", {
 		confirm,
-		space: "␣",
+		space,
 		nav,
 		cancel,
 	});
@@ -742,7 +755,7 @@ function paintWindow(node: UiNode, cx: PaintContext): Block {
 	const contentTop = 1 + strip.rows.length + 1 + (searching ? 1 : 0);
 	let content: string[];
 	const optionHover = nodeState(node, PREFS_OPTION_HOVER, () => undefined as number | undefined)();
-	const editingRow = editing ? findRow(props, editing.row) : undefined;
+	const editingRow = editing ? findPrefsRow(props, editing.row) : undefined;
 	if (editorNode) {
 		content = [...cx.paint(editorNode, inner).rows];
 		hits.push({ row: contentTop, col: 2, width: inner, height: contentRows, node, item: "editor" });
@@ -832,14 +845,9 @@ function paintWindow(node: UiNode, cx: PaintContext): Block {
 	for (let i = 0; i < contentRows; i++) rows.push(frameRow(theme, content[i] ?? "", width));
 	for (const line of previewRows) rows.push(frameRow(theme, line, width));
 	rows.push(frameRule(theme, width, theme.symbols.box.teeRight, theme.symbols.box.teeLeft));
-	rows.push(frameRow(theme, theme.fg("dim", footerHint(props, term, runs)), width));
+	rows.push(frameRow(theme, theme.fg("dim", footerHint(theme, props, term, runs)), width));
 	rows.push(frameRule(theme, width, theme.symbols.box.bottomLeft, theme.symbols.box.bottomRight));
 	return { rows, hits };
-}
-
-function findRow(props: TspPrefsProps, id: string): TspPrefsRow | undefined {
-	for (const section of props.sections) for (const row of section.rows) if (row.id === id) return row;
-	return undefined;
 }
 
 /** While searching, the strip highlights the page of the selected result. */

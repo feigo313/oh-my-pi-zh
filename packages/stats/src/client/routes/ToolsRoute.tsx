@@ -353,6 +353,47 @@ function buildToolsView(data: ToolDashboardStats | null, range: TimeRange, tr: T
 	};
 }
 
+/** The tool-name column, swatched in the tool's chart color; shared by the tool and tool × model tables. */
+function toolColumn<T extends { tool: string }>(colors: ReadonlyMap<string, string>, t: TranslationFn): Column<T> {
+	return {
+		key: "tool",
+		header: t("tools.table.column.tool"),
+		sort: row => row.tool,
+		render: row => (
+			<span className="row" style={{ gap: 8 }}>
+				<Swatch color={colors.get(row.tool) ?? OTHER_COLOR} />
+				<span className="mono truncate tools-name" title={row.tool}>
+					{row.tool}
+				</span>
+			</span>
+		),
+	};
+}
+
+/** The result-characters column shared by the tool and tool × model tables. */
+function resultCharsColumn<T extends { resultChars: number }>(t: TranslationFn): Column<T> {
+	return {
+		key: "result",
+		header: t("tools.table.column.resultText"),
+		title: t("tools.table.tooltip.resultText"),
+		align: "right",
+		sort: row => row.resultChars,
+		render: row => <span className="num">{formatCompact(row.resultChars)}</span>,
+	};
+}
+
+/** Error count beside an error-rate badge, toned by severity once any call failed. */
+function ErrorsCell({ errors, errorRate }: { errors: number; errorRate: number }) {
+	return (
+		<span className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
+			<span className="num dim">{formatInteger(errors)}</span>
+			<Badge tone={errors > 0 ? errorRateTone(errorRate) : "neutral"} mono>
+				{formatErrorRate(errorRate)}
+			</Badge>
+		</span>
+	);
+}
+
 function buildToolColumns(
 	maxCalls: number,
 	colors: ReadonlyMap<string, string>,
@@ -362,19 +403,7 @@ function buildToolColumns(
 ): Column<ToolRowView>[] {
 	const attributionNote = t(ATTRIBUTION_NOTE_KEY);
 	return [
-		{
-			key: "tool",
-			header: t("tools.table.column.tool"),
-			sort: row => row.tool,
-			render: row => (
-				<span className="row" style={{ gap: 8 }}>
-					<Swatch color={colors.get(row.tool) ?? OTHER_COLOR} />
-					<span className="mono truncate tools-name" title={row.tool}>
-						{row.tool}
-					</span>
-				</span>
-			),
-		},
+		toolColumn(colors, t),
 		{
 			key: "trend",
 			header: t("models.trend"),
@@ -412,14 +441,7 @@ function buildToolColumns(
 			title: t("tools.tooltip.errorColumn"),
 			align: "right",
 			sort: row => row.errorRate,
-			render: row => (
-				<span className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
-					<span className="num dim">{formatInteger(row.errors)}</span>
-					<Badge tone={row.errors > 0 ? errorRateTone(row.errorRate) : "neutral"} mono>
-						{formatErrorRate(row.errorRate)}
-					</Badge>
-				</span>
-			),
+			render: row => <ErrorsCell errors={row.errors} errorRate={row.errorRate} />,
 		},
 		{
 			key: "args",
@@ -429,14 +451,7 @@ function buildToolColumns(
 			sort: row => row.argsChars,
 			render: row => <span className="num">{formatCompact(row.argsChars, locale)}</span>,
 		},
-		{
-			key: "result",
-			header: t("tools.table.column.resultText"),
-			title: t("tools.table.tooltip.resultText"),
-			align: "right",
-			sort: row => row.resultChars,
-			render: row => <span className="num">{formatCompact(row.resultChars, locale)}</span>,
-		},
+		resultCharsColumn(t),
 		{
 			key: "avgResult",
 			header: t("tools.column.resultPerCall"),
@@ -510,19 +525,7 @@ function ToolModelTable({
 	const columns = useMemo<Column<ToolModelRow>[]>(() => {
 		const maxCalls = filtered.reduce((max, r) => Math.max(max, r.calls), 0);
 		return [
-			{
-				key: "tool",
-				header: t("tools.table.column.tool"),
-				sort: row => row.tool,
-				render: row => (
-					<span className="row" style={{ gap: 8 }}>
-						<Swatch color={colors.get(row.tool) ?? OTHER_COLOR} />
-						<span className="mono truncate tools-name" title={row.tool}>
-							{row.tool}
-						</span>
-					</span>
-				),
-			},
+			toolColumn(colors, t),
 			{
 				key: "model",
 				header: t("common.model"),
@@ -546,23 +549,9 @@ function ToolModelTable({
 				header: t("common.errors"),
 				align: "right",
 				sort: row => row.errorRate,
-				render: row => (
-					<span className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
-						<span className="num dim">{formatInteger(row.errors)}</span>
-						<Badge tone={row.errors > 0 ? errorRateTone(row.errorRate) : "neutral"} mono>
-							{formatErrorRate(row.errorRate)}
-						</Badge>
-					</span>
-				),
+				render: row => <ErrorsCell errors={row.errors} errorRate={row.errorRate} />,
 			},
-			{
-				key: "result",
-				header: t("tools.table.column.resultText"),
-				title: t("tools.table.tooltip.resultText"),
-				align: "right",
-				sort: row => row.resultChars,
-				render: row => <span className="num">{formatCompact(row.resultChars, locale)}</span>,
-			},
+			resultCharsColumn(t),
 			{
 				key: "tokens",
 				header: t("tools.table.column.attrTokens"),

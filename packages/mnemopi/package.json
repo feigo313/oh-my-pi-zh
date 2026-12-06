@@ -1,7 +1,9 @@
 {
   "type": "module",
   "name": "@oh-my-pi/pi-mnemopi",
-  "version": "19.2.1-zh",
+  "version": "19.4.4-zh",
+
+
   "description": "Local SQLite memory engine for omp agents",
   "homepage": "https://omp.sh",
   "author": { "name": "Stencil Labs, Inc.", "url": "https://stencil.so" },

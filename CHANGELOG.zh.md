@@ -12,6 +12,59 @@
 等的说明文案为中文;`OMP_LANG=en` 或未开语言开关时全部保持英文。参数名(`--model`)、品牌名、
 模型 id 任何情况下都不翻译。
 
+## [v19.4.4-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.4.4-zh) — 2026-12-06
+
+本版把汉化基线从官方 19.2.1 抬到 **19.4.4**（19.3.0 / 19.4.0 / 19.4.1 / 19.4.2 / 19.4.3 / 19.4.4 一并带上）。
+版本矩阵：10 个用户可见包 `19.4.4-zh`，`omptype` 与 `natives` 保持官方同号 `19.4.4`。
+
+**上游 19.3 / 19.4 里用户真正能感知的变化**（摘要；逐条出处见官方仓库 `packages/coding-agent/CHANGELOG.md` 的对应段）：
+
+- **命令改成开关**：`/fast`、`/ultrafast`、`/computer`（19.3.0）与 `/slow`（19.4.2）不带参数即切换，也可写
+  `on`/`off`；`/slow status` 已删除，当前状态改看 `/session info`。
+- **`/schedule <何时> <提示词>`**：延迟或定时发送一条提示（`2h30m`、`14:05`）（19.4.0）。
+- **模型中枢（Alt+M）**在「All models」侧栏顶部显示价格 × 智能对比图（19.4.4）。
+- **粘贴的凭据变成锁形 chip**：可按名保存，之后用 `@s:` 补全；图片、视频、粘贴文本、模型标签、技能、mention
+  在编辑器与队列里都保留 chip 形态（19.4.2）。
+- **中断有了痕迹**：被 Esc 打断的回会在 transcript 中标注（19.4.1）。
+- **设置项改名**（旧名不再用）：`display.hideToolActivity` → `display.toolActivity`（`detailed`/`concise`/`hidden`）；
+  `providers.fetch` 用 `local` 取代 `native`/`trafilatura`/`lynx`；`images.autoResize: false` → `images.noAutoResize: true`；
+  工具命令设置 `tools.xdev*` → `tools.commands*`（19.3.0 / 19.4.2）。新增的设置（如输入区 `input.confirmExit`
+  退出确认、`git.childRepoDiscovery` 发现子仓库、`tools.approvalKeys` 审批按键等）都补齐了中文标签与说明。
+- **子代理默认不再嵌套**：`task.maxRecursionDepth` 默认 `1`，要嵌套请设为 `2`（19.4.0）。
+- **提示词与命令模板改用 Jinja 风格**语法；普通 `{{ 变量 }}` 与 `$1` 参数仍然可用（19.4.0）。
+- **不再自动导入其他 agent 的用户配置**：首次启动会提供一次性迁移到 `~/.omp/agent`（19.3.0）。
+- **密钥拆分**：Moonshot 用 `MOONSHOT_API_KEY`；`KIMI_API_KEY` 只对应内地 Kimi Code，全球版用
+  `KIMI_CODE_GLOBAL_API_KEY`（19.3.0）。
+- **`bash` 工具与 eval 的 `sh` 不再接受 `cwd`**：命令一律从会话目录起步，换目录用 `cd <路径> && …`（19.3.0）。
+
+**本版汉化侧的工作**：
+
+- 上游把界面又重写了一轮（`SelectSheet`、`bindingGlyph`/`keyCapsFor` 按键助手、`fileNames` 路径标签、
+  `collab-web` 与 stats 仪表盘重构），64 个受影响的文件全部逐个裁决，把汉化接线搬到新结构上；
+  已有译文一律复用、不改键名，只有上游确实改写措辞的条目才重译。
+- **命令行帮助词典按运行时原文对齐**：用真实渲染器录下的英文原文逐条对账，补上上游新增的 53 条
+  命令/参数说明（en 照抄上游、zh 新译），并刷新 73 条被上游改写或因示例顺序位移而错位的条目
+  （24 条直接复用同族旧译，49 条重写）。`omp --help`、`omp <命令> --help` 的中文不再有英文尾巴。
+- **欢迎页 tips 的中文恢复**：上游 19.4 重写欢迎流程后，tips 的翻译缝被绕过（中文界面会露出英文 tips），
+  本轮重新接上，并按英文原文回贴既有的 `zh-tips.json` 译文。
+- **收窄 fork 面**：21 个测试文件的 fork 改动（仅为躲开密钥扫描器而拆开的假 token）整份回归上游、逐字节一致，
+  扫描器改用「上游自带 fixture」判定，fork 从此不再碰这些文件。
+- `omp stats` 仪表盘的中文继续可用：上游把表格列定义提到模块作用域后，本地化的列定义一度变成死代码
+  （实际渲染出英文表头），已改回按翻译函数构造；上游新写的硬编码主题名改回既有键（`theme.system`/`light`/`dark`）；
+  上游新增的 Copilot「AI credits」指标补了一对键（`common.aiCredits`、`providers.tooltip.aiCredits`）。
+- `omp config` 面板：环境变量覆盖/后备两行提示恢复中文；一组分层覆盖提示改为按调用取译文
+  （原先在模块加载时就冻结了语言，切了中文也拿不到）。
+- **补齐界面残留英文 340 条**：仍以运行时探针录下的调用点原文为准逐条对账，把「探针问到但没有中文」的 340 个键
+  全部补上（同英文已有译文的直接复用，其余按上游原文新译），设置面板里仍显英文的条目从 103 条降到 50 条
+  （剩下的 `Unicode`/`ASCII`/`Powerline`/`30 fps`/`Top P` 一类是「存值即显示」的值名与专名，按口径保留）。
+- **模型中枢（`/models`、Alt+M）的中文恢复**：这一页的中文是在 19.2.1 那次升级里整片失效的——上游把中枢从 tui 包
+  搬进 coding-agent 重写后，215 个中文键有 193 个失去调用点（键还在、没人问，屏幕于是退回英文原文）。本轮按旧版
+  留存的「键 ↔ 英文原文」配对把翻译缝接回：侧栏、动作标签、底部提示行、种类条与标签页、面板标题等新增 **110 个键的
+  调用点**，英文回退逐字保持上游原样，`OMP_LANG=en` 的输出因此不变。仅新增 1 个中文键（`ui.modelHub.presetLabel`）。
+
+
+
+
 ## [v19.2.1-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.2.1-zh) — 2026-11-28
 
 本版把汉化基线从官方 19.0.1 抬到 **19.2.1**（19.1.0 / 19.1.1 / 19.2.0 / 19.2.1 一并带上）。
