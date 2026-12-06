@@ -387,7 +387,15 @@ export function footerHint(theme: Theme, hub: ModelHubState): string {
 	if (strip) {
 		if (strip.kind === "name") {
 			if (strip.purpose === "compaction")
-				return `${enter} ${compactionConfirmPending(strip) ? "accept" : "set"} compaction point · ${cancel} cancel`;
+				return compactionConfirmPending(strip)
+					? t("ui.modelHub.footerCompactionAccept", "{enter} accept compaction point · {cancel} cancel", {
+							enter,
+							cancel,
+						})
+					: t("ui.modelHub.footerCompactionSet", "{enter} set compaction point · {cancel} cancel", {
+							enter,
+							cancel,
+						});
 			if (strip.purpose === "preset")
 				return t("ui.modelHub.footerPreset", "{enter} save preset · {cancel} cancel", {
 					enter: enter,
@@ -420,7 +428,7 @@ export function footerHint(theme: Theme, hub: ModelHubState): string {
 	const assigning = hub.assigning;
 	if (assigning !== null) {
 		if (hub.focus === "scope")
-			return `${enterRight} ${t("ui.modelHub.footerModels", "models")} · ${upDown} providers · type to search · ${kind} kind · ${cancel} cancel`;
+			return `${enterRight} ${t("ui.modelHub.footerModels", "models")} · ${upDown} ${t("ui.modelHub.footerProvidersPlain", "providers")} · ${t("ui.modelHub.footerSearch", "type to search")} · ${t("ui.modelHub.footerKind", "{altLeftRight} kind", { altLeftRight: kind })} · ${t("ui.modelHub.footerCancelPlain", "{cancel} cancel", { cancel })}`;
 		const browse = `${upDown} ${t("ui.modelHub.footerModels", "models")} · ${left} providers · type to search · ${kind} kind · ${cancel} cancel`;
 		// Each of these keys carries the whole footer: the Chinese reads `回车分配 · ↑/↓ 切换模型 …`, so
 		// the line is returned from the key alone rather than re-assembled from parts (v19.0.1-zh form).
@@ -535,8 +543,8 @@ export function footerHint(theme: Theme, hub: ModelHubState): string {
 	const kindHint = t("ui.modelHub.footerKind", "{altLeftRight} kind", { altLeftRight: kind });
 	const closeHint = t("ui.modelHub.footerClosePlain", "{cancel} close", { cancel });
 	if (hub.focus === "scope")
-		return `${enterRight} ${t("ui.modelHub.footerModels", "models")} · ${upDown} providers · ${searchHint} · ${kindHint}${refresh} · ${closeHint}`;
-	return `${t("ui.modelHub.footerAssignRoles", "{enter} assign roles", { enter })} · ${upDown} ${t("ui.modelHub.footerModels", "models")} · ${left} providers · ${searchHint} · ${kindHint}${refresh} · ${closeHint}`;
+		return `${enterRight} ${t("ui.modelHub.footerModels", "models")} · ${upDown} ${t("ui.modelHub.footerProvidersPlain", "providers")} · ${searchHint} · ${kindHint}${refresh} · ${closeHint}`;
+	return `${t("ui.modelHub.footerAssignRoles", "{enter} assign roles", { enter })} · ${upDown} ${t("ui.modelHub.footerModels", "models")} · ${left} ${t("ui.modelHub.footerProvidersPlain", "providers")} · ${searchHint} · ${kindHint}${refresh} · ${closeHint}`;
 }
 
 /** The open strip's footer row (and its chips' columns). */

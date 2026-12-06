@@ -54,7 +54,7 @@
   "settings.lsp.requestTimeout.options.60.label": "1 minute",
   "settings.lsp.shared.description": "Share one language server per project across omp instances via the daemon broker (falls back to private servers when unavailable)",
   "settings.lsp.shared.label": "Shared Language Servers",
-  "settings.lsp.workspaceDiagnostics.description": "Let lsp diagnostics with file \\\"*\\\" run the project's checkers (cargo check, npx tsc --noEmit, go build, pyright), which execute project-controlled code and config. Project settings cannot set this",
+  "settings.lsp.workspaceDiagnostics.description": "Let lsp diagnostics with file \"*\" run the project's checkers (cargo check, npx tsc --noEmit, go build, pyright), which execute project-controlled code and config. Project settings cannot set this",
   "settings.lsp.workspaceDiagnostics.label": "Workspace Diagnostics",
   "settings.read.defaultLimit.description": "Default number of lines returned when agent calls read without a limit",
   "settings.read.defaultLimit.label": "Default Read Limit",

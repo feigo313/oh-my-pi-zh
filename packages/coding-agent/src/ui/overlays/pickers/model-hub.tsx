@@ -8,7 +8,7 @@
  */
 import { ThinkingLevel } from "@oh-my-pi/pi-agent-core";
 import { getOAuthProviders } from "@oh-my-pi/pi-ai/oauth";
-import { modelKind } from "@oh-my-pi/pi-catalog/types";
+import { type ModelKind, modelKind } from "@oh-my-pi/pi-catalog/types";
 import { computed, effect, type JSXNode, onCleanup } from "@oh-my-pi/pi-tui";
 import type {
 	TspPickerAction,
@@ -578,6 +578,38 @@ function lockedPreview(hub: ModelHubState): JSXNode[] {
 	return children;
 }
 
+/**
+ * Kind tab labels. The switch is exhaustive over "all" plus every ModelKind, so a new upstream
+ * kind fails to compile here; the English fallback is MODEL_KIND_LABELS verbatim (no en-ui.json
+ * carries these keys, so English renders exactly the old label).
+ */
+function kindTabLabel(kind: "all" | ModelKind): string {
+	switch (kind) {
+		case "all":
+			return t("ui.modelHub.kind.all", MODEL_KIND_LABELS.all);
+		case "chat":
+			return t("ui.modelHub.kind.chat", MODEL_KIND_LABELS.chat);
+		case "tiny":
+			return t("ui.modelHub.kind.tiny", MODEL_KIND_LABELS.tiny);
+		case "image":
+			return t("ui.modelHub.kind.image", MODEL_KIND_LABELS.image);
+		case "tts":
+			return t("ui.modelHub.kind.tts", MODEL_KIND_LABELS.tts);
+		case "stt":
+			return t("ui.modelHub.kind.stt", MODEL_KIND_LABELS.stt);
+		case "search":
+			return t("ui.modelHub.kind.search", MODEL_KIND_LABELS.search);
+		case "judge":
+			return t("ui.modelHub.kind.judge", MODEL_KIND_LABELS.judge);
+		case "embedding":
+			return t("ui.modelHub.kind.embedding", MODEL_KIND_LABELS.embedding);
+		case "rerank":
+			return t("ui.modelHub.kind.rerank", MODEL_KIND_LABELS.rerank);
+		case "video":
+			return t("ui.modelHub.kind.video", MODEL_KIND_LABELS.video);
+	}
+}
+
 /** The hub's native props for the current view. */
 function hubProps(hub: ModelHubState): TspPickerProps {
 	hub.version();
@@ -704,7 +736,7 @@ function hubProps(hub: ModelHubState): TspPickerProps {
 		...base,
 		tabs: MODEL_KIND_TABS.map(kind => ({
 			id: kind,
-			label: MODEL_KIND_LABELS[kind],
+			label: kindTabLabel(kind),
 			count: kind === "all" ? hub.candidateItems.length : (kindCounts.get(kind) ?? 0),
 		})),
 		tab: hub.modelKindTab,
