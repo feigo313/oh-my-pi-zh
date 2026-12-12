@@ -56,6 +56,8 @@
 - **设置面板**：10 个新中文化设置全部通过「每一部分含中文」门禁并加入 `--new` 清单；英文残留计数 50 → 52
   （新增两项为 `browser.relayBrowser` 与 `compaction.idleMethodOrder` 的品牌选项——Google Chrome、Smolscan、
   Snapcompact 等按口径保留英文）。`bash.reapBackground` 因上游移除该设置而从清单退出。
+- **README 中文界面图集重拍**：5 张全部换为 `v19.5.1-zh` 候选 exe 实拍（欢迎页 + 外观/模型/交互/工具
+  设置页，ConPTY 110×34 + GDI+ 出图），README / README.zh-CN 的版本标注与拍摄方式说明同步更新。
 - 门禁 17/17 全绿：探针 missing-zh=0、palette 254/254 与上游字面量一致、资源契约 15/15、
   类型检查 / oxlint / oxfmt / 锁文件 / 冒烟测试全部通过。
 
