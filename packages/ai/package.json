@@ -1,6 +1,6 @@
 {
 	"name": "@oh-my-pi/pi-ai",
-	"version": "19.4.4-zh",
+	"version": "19.5.1-zh",
 
 
 	"description": "Unified LLM API with automatic model discovery and provider configuration",

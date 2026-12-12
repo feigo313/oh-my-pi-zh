@@ -12,6 +12,53 @@
 等的说明文案为中文;`OMP_LANG=en` 或未开语言开关时全部保持英文。参数名(`--model`)、品牌名、
 模型 id 任何情况下都不翻译。
 
+## [v19.5.1-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.5.1-zh) — 2026-12-12
+
+本版把汉化基线从官方 19.4.4 抬到 **19.5.1**（19.4.5 / 19.4.6 / 19.4.7 / 19.4.8 / 19.4.9 / 19.4.10 / 19.4.11 / 19.5.0 / 19.5.1 一并带上）。
+版本矩阵：10 个用户可见包 `19.5.1-zh`，`omptype` 与 `natives` 保持官方同号 `19.5.1`。
+
+**上游 19.4.5 – 19.5.1 里用户真正能感知的变化**（摘要；逐条出处见官方仓库 `packages/coding-agent/CHANGELOG.md` 的对应段）：
+
+- **破坏性变化**：bash 工具不再接受 `async`——用 `cmd &` 转后台；`bash.reapBackground` 设置被移除，交互会话结束时
+  清理未注册的 shell 子进程（19.4.10）。`@mcp:` mention 改为 `@int:`（Integrations），主题符号 `mention.mcp`
+  更名 `mention.integration`（19.5.0）。默认编辑模式改为 `sloppy`：`@@:open path` 起编辑、`@@:find`+`@@:rep`/`@@:repn`、
+  `@@:before`/`@@:after` 插入文本（19.5.0）。`encourageEdits` 设置移除（19.4.9）；`disabledExtensions` 由「替换」
+  改为「叠加」语义（19.4.11）。
+- **空闲压缩默认开启**：提示缓存转冷后，超过 200K token 的会话在下一条提示前自动压缩（Spotlight 优先、不可用时
+  shake），冷恢复以 ❄ / `[cold]` 标记；可在 设置 → 上下文 → 空闲压缩 关闭（19.5.0）。
+- **新命令**：`omp spot`（Stencil Spotlight 热力着色 + 行排序）、`omp render-system`（打印新会话系统提示）、
+  `omp mv --virtual`、`omp session import-claude`、`omp browser-relay chill`、`/perf` 与 `/debug` 的 12 个子命令
+  （19.4.5 – 19.5.1）；`omp --from-agy` / `/resume @agy` 导入 Antigravity CLI 会话（19.4.11）。
+- **无头 schema 输出**：`omp -p --output-schema <json|path>` 以匹配 schema 的 yield 结束运行（JTD 或 JSON Schema），
+  无合法结果时退出码 4（19.5.1）。`/handoff --local` 导出无需模型的续接简报（19.5.0）。
+- **Git 仓库检视**：`git://status`、`git://log`、diff 范围（`..`/`...`）；`read` 带 `rev` 查看指定修订的文件（19.5.1）。
+- **Warm Python**：bash 里的 `python` 命令毫秒级启动（预热解释器）；`PI_DISABLE_WARM_PYTHON=1` 可退出（19.4.9）。
+- **新设置十余项**：`display.stepSummaries`（每个工具调用步骤一行平实摘要）、`task.pendingJobs`、`usage.refreshInterval`、
+  `composer.predictionTimeoutMs`、`input.continueShortcuts`、`browser.relayBrowser`、`dev.perfSampling`、`exa.searchMode`
+  （默认改为 lite）、`providers.webSearchProviderChoice`、`providers.anthropic.dumpRefusals`、`task.agentMcp`、
+  `task.agentCacheRetentionOverrides`、`task.maxIdleAgents`（19.4.5 – 19.5.1）。
+- **自动图表新增五种**：日历热力图、混合单位记分卡、树状图、取舍散点图、桑基图（19.4.9）。
+- **回应在产出任何输出前按 Esc** 可撤回该轮并还原提示（19.5.1）。
+
+**本版汉化侧的工作**：
+
+- **按运行时原文全量对账**：用真实渲染器探针录下 3304 条英文原文，把「探针问到但没有中文」的 108 个键全部补上
+  （6 个设置组 + CLI 帮助，含 `omp spot`/`omp render-system` 等新命令与十余项新设置的标签、说明和选项）；
+  同英文条目直接复用既有译文，不新造第二份中文。
+- **202 条上游措辞漂移同步**：设置 184 条 + CLI 帮助 18 条，按上游现行原文逐条更新 en/zh 对（如 advisor 选项
+  「turns→steps」、思考等级说明改为显式 token 预算、语速上限 0.5–2.5 → 0.8–1.3、TTS 后端 Kokoro → Phonon 等）；
+  CLI 与斜杠面板共享裸键造成的 63 条假漂移按 [specific, generic] 双层查找链口径保持不动。
+- **auth-gateway 示例平移修正**：上游 v19.5.1 在示例列表 #3 处插入新例子，整表后移一位；字典 3–12 号条目
+  平移并补新条目译文——此前屏幕上 #3 会渲染成 #4 的旧中文。
+- **斜杠命令面板 254 条全部对齐**：补 18 条新命令描述（`/debug` 12 个子命令、`/perf`、`/compact spotlight|shake|smolscan`），
+  5 条上游改词同步重译（`/loop`、`/branch`、`/handoff`、`/compact remote`、`/secrets rm`）；命令与参数
+  token（`--until`、`--local` 等）在中文值里逐字保留。
+- **设置面板**：10 个新中文化设置全部通过「每一部分含中文」门禁并加入 `--new` 清单；英文残留计数 50 → 52
+  （新增两项为 `browser.relayBrowser` 与 `compaction.idleMethodOrder` 的品牌选项——Google Chrome、Smolscan、
+  Snapcompact 等按口径保留英文）。`bash.reapBackground` 因上游移除该设置而从清单退出。
+- 门禁 17/17 全绿：探针 missing-zh=0、palette 254/254 与上游字面量一致、资源契约 15/15、
+  类型检查 / oxlint / oxfmt / 锁文件 / 冒烟测试全部通过。
+
 ## [v19.4.4-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.4.4-zh) — 2026-12-06
 
 本版把汉化基线从官方 19.2.1 抬到 **19.4.4**（19.3.0 / 19.4.0 / 19.4.1 / 19.4.2 / 19.4.3 / 19.4.4 一并带上）。

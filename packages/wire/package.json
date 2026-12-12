@@ -1,7 +1,7 @@
 {
   "type": "module",
   "name": "@oh-my-pi/pi-wire",
-  "version": "19.4.4-zh",
+  "version": "19.5.1-zh",
 
 
   "description": "Shared wire protocol types for omp packages",

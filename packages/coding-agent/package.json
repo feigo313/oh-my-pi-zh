@@ -1,6 +1,6 @@
 {
 	"name": "@oh-my-pi/pi-coding-agent",
-	"version": "19.4.4-zh",
+	"version": "19.5.1-zh",
 
 
 	"description": "Coding agent CLI with read, bash, edit, write tools and session management",
@@ -476,6 +476,10 @@
 		"./atoms": {
 			"types": "./src/atoms/index.ts",
 			"import": "./src/atoms/index.ts"
+		},
+		"./cli-commands": {
+			"types": "./src/cli-commands.ts",
+			"import": "./src/cli-commands.ts"
 		},
 		"./secrets": {
 			"types": "./src/secrets/index.ts",

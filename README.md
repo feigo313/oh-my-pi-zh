@@ -8,7 +8,7 @@
 
 Language: **English** | [简体中文](README.zh-CN.md)
 
-- **Current alignment**: upstream official **v19.4.4** (commit `a9fcb2a51bc`), published as tag `v19.4.4-zh`
+- **Current alignment**: upstream official **v19.5.1** (commit `1260b674592`), published as tag `v19.5.1-zh`
 - **Release history and quality gates**: [CHANGELOG.zh.md](CHANGELOG.zh.md) (Chinese)
 - **Language switch**: `OMP_LANG=zh` wins, then `i18n.language` in `~/.omp/agent/config.yml`; set `en` (or unset) to get upstream English
 
@@ -43,10 +43,10 @@ The screenshots below were captured live from `v18.16.0-zh` (Nov 2026): a real `
 
 ## Localization scope
 
-| Scope | Content |
-| --- | --- |
-| Localized | TUI (welcome screen and prompts, chat/tool renderers, overlays, settings UI, slash-command feedback), `omp --help` and all subcommand help, every `omp stats` dashboard page |
-| Kept in English | Engine and tool behavior, brand names and model ids, literals like `true`/`false`; plain CLI data output deliberately stays as upstream |
+| Scope           | Content                                                                                                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Localized       | TUI (welcome screen and prompts, chat/tool renderers, overlays, settings UI, slash-command feedback), `omp --help` and all subcommand help, every `omp stats` dashboard page |
+| Kept in English | Engine and tool behavior, brand names and model ids, literals like `true`/`false`; plain CLI data output deliberately stays as upstream                                      |
 
 English strings remain the source of truth; translation applies at the UI boundary (`interceptUIString` / `i18n.t` / the tui seam `tuiT`). No Chinese literals are sprinkled into source code.
 
@@ -192,11 +192,11 @@ Six crates, one platform-tagged N-API addon. Search, shell, AST, highlight, PTY,
 
 Per crate, code lines only:
 
-| Crate      | What it does                                                                           |   ~LoC |
-| ---------- | -------------------------------------------------------------------------------------- | -----: |
+| Crate       | What it does                                                                           |   ~LoC |
+| ----------- | -------------------------------------------------------------------------------------- | -----: |
 | omp-shell   | Embedded bash engine · persistent sessions · in-process coreutils dispatch · minimizer | 38,000 |
 | omp-natives | The N-API surface — every module in the table below                                    | 25,000 |
-| omp-xfs  | Parallel walker · listing cache · glob · regex search for natives and shell rg/grep/fd | 11,400 |
+| omp-xfs     | Parallel walker · listing cache · glob · regex search for natives and shell rg/grep/fd | 11,400 |
 | omp-iso     | Workspace isolation · apfs · btrfs · zfs · reflink · overlayfs · projfs · rcopy        |  3,300 |
 | omp-ast     | tree-sitter + ast-grep matching, block resolution, structural summaries                |  2,900 |
 | omp-voice   | Audio capture/playback · Opus · live WebRTC                                            |  1,000 |
@@ -410,16 +410,16 @@ For architecture and contribution guidelines, see [packages/coding-agent/DEVELOP
 
 ### Rust Crates
 
-| Crate                                      | Description                                                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| **[omp-natives](crates/natives)**        | Core Rust native addon (N-API `cdylib`) used by `@oh-my-pi/pi-natives`; aggregates the crates below      |
-| **[omp-shell](crates/shell)**            | Embedded bash 5.3 engine (parser, VM, process spawning, sessions), PTY, and process management           |
-| **[omp-ast](crates/ast)**                | tree-sitter-based code summarizer and AST utilities (50+ language grammars)                              |
-| **[omp-iso](crates/iso)**                | Task isolation backend resolver: APFS clones, btrfs/zfs reflinks, overlayfs, projfs, rcopy               |
-| **[omp-voice](crates/voice)**            | Audio capture/playback, Opus codecs, and live WebRTC streaming primitives                                |
-| **[omp-xfs](crates/xfs)**          | Parallel ignore-aware walker, directory-listing cache, glob, and content search for natives + shell      |
-| **[omp-edit](crates/edit)**              | Edit engine behind the `edit` tool: line-anchored patch/hashline modes, streaming previews, atomic apply |
-| **[omp-builtins](crates/builtins)**      | 67 in-process command-line utilities plus process builtins (ps, top, pgrep, pkill, …)                    |
+| Crate                               | Description                                                                                              |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **[omp-natives](crates/natives)**   | Core Rust native addon (N-API `cdylib`) used by `@oh-my-pi/pi-natives`; aggregates the crates below      |
+| **[omp-shell](crates/shell)**       | Embedded bash 5.3 engine (parser, VM, process spawning, sessions), PTY, and process management           |
+| **[omp-ast](crates/ast)**           | tree-sitter-based code summarizer and AST utilities (50+ language grammars)                              |
+| **[omp-iso](crates/iso)**           | Task isolation backend resolver: APFS clones, btrfs/zfs reflinks, overlayfs, projfs, rcopy               |
+| **[omp-voice](crates/voice)**       | Audio capture/playback, Opus codecs, and live WebRTC streaming primitives                                |
+| **[omp-xfs](crates/xfs)**           | Parallel ignore-aware walker, directory-listing cache, glob, and content search for natives + shell      |
+| **[omp-edit](crates/edit)**         | Edit engine behind the `edit` tool: line-anchored patch/hashline modes, streaming previews, atomic apply |
+| **[omp-builtins](crates/builtins)** | 67 in-process command-line utilities plus process builtins (ps, top, pgrep, pkill, …)                    |
 
 ## Contributing
 

@@ -532,10 +532,15 @@ interface EditorRows {
 	optionCount?: number;
 }
 
+/**
+ * A choice menu's field. While the program filters it (`filter`, the open menu's draft and caret), a
+ * search line heads the options, which the program already narrowed to the matches.
+ */
 function choiceEditor(
 	theme: Theme,
 	row: TspPrefsRow,
 	option: string | undefined,
+	filter: { text: string; cursor: number } | undefined,
 	width: number,
 	preview: readonly string[] | undefined,
 	hover: number | undefined,
@@ -545,12 +550,16 @@ function choiceEditor(
 		0,
 		options.findIndex(candidate => candidate.value === option),
 	);
-	const list = selectList(theme, options, selected, width, MENU_ROWS, hover);
+	const list =
+		filter && options.length === 0
+			? { rows: [theme.fg("muted", "  No matches")], first: 0 }
+			: selectList(theme, options, selected, width, MENU_ROWS, hover);
+	const search = filter ? [menuFilterLine(theme, filter, width)] : [];
 	const field = formField(theme, width, {
 		label: row.label,
 		description: row.hint,
 		preview,
-		control: list.rows,
+		control: [...search, ...list.rows],
 		hint: `  ${tuiT("ui.settings.selectHint", "{confirm} to select · {cancel} to go back", {
 			confirm: caps(theme, "select.confirm"),
 			cancel: caps(theme, "select.cancel"),
@@ -558,10 +567,17 @@ function choiceEditor(
 	});
 	return {
 		rows: field.rows,
-		optionsAt: field.controlAt,
+		optionsAt: field.controlAt + search.length,
 		firstOption: list.first,
 		optionCount: Math.min(options.length, MENU_ROWS),
 	};
+}
+
+/** An open menu's filter: the search icon, then the text around its caret. */
+function menuFilterLine(theme: Theme, filter: { text: string; cursor: number }, width: number): string {
+	const prefix = ` ${theme.fg("accent", theme.symbols.icon("search"))} `;
+	const field = inputLine(filter.text, filter.cursor, Math.max(4, width - visibleWidth(prefix)), "");
+	return truncate(`${prefix}${theme.style("strong", field)}`, width);
 }
 
 function multiEditor(
@@ -770,7 +786,10 @@ function paintWindow(node: UiNode, cx: PaintContext): Block {
 			const menuPreview = term?.menuPreview?.rows.includes(editingRow.id)
 				? wrap(styledText(theme, term.menuPreview.line), inner)
 				: undefined;
-			editor = choiceEditor(theme, editingRow, editing.option, inner, menuPreview, optionHover);
+			const filter = editing.draft
+				? { text: editing.draft, cursor: editing.cursor ?? editing.draft.length }
+				: undefined;
+			editor = choiceEditor(theme, editingRow, editing.option, filter, inner, menuPreview, optionHover);
 		}
 		const footerNode =
 			control.k === "text" || control.k === "multi"
