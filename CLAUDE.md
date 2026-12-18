@@ -2,7 +2,7 @@
 
 > Orca / Claude Code / 多 harness 打开本仓库时优先读本文件。  
 > 上游开发规范见 `AGENTS.md`（勿随意改写上游规则）。  
-> **阶段状态（暂停 SoT）**：`docs/local/STATUS-2026-07-24-paused.md`
+> **当前状态（滚动 SoT）**：`docs/local/STATUS.md`
 
 ## 身份
 
@@ -11,23 +11,22 @@
 | 路径 | `G:\oh-my-pi-i18n` |
 | 性质 | Oh My Pi 中文汉化工作区 / 公开项目 **oh-my-pi-zh** |
 | 主包 | `packages/coding-agent`（CLI 名 `omp`） |
-| 基线版本 | **17.1.0** |
+| 基线版本 | **19.5.1-zh**（官方 `v19.5.1`） |
 | GitHub | https://github.com/feigo313/oh-my-pi-zh · `master` |
-| 更新节奏 | **不定期**（不承诺跟每个上游小版本） |
+| 更新节奏 | **跟官方 release**：X/Y 变化即对齐并发布 `vX.Y.Z-zh`；patch 由 `i18n:triage` 裁决 |
 
 ## 术语
 
 - 用户说 **agent** / coding agent 行为 → 指 **`packages/coding-agent` 实现**，不是当前会话里的你。
 - 用户说 **i18n / 中文翻译 / zh-settings** → 指 `packages/coding-agent/src/i18n/`。
 
-## 当前状态（2026-07-24 收尾）
+## 当前状态（2026-12-13）
 
-本阶段汉化与仓库发布已完成，**默认不再开新任务**。续作前读：
-
-- `docs/local/STATUS-2026-07-24-paused.md`（暂停 SoT）  
-- 根目录 `README.md`（对外说明）
-
-历史任务书在 `docs/local/ACTIVE-TASK-*.md` / `*-summary.md`（存档，非执行 SoT）。
+- 最新发布：`v19.5.1-zh`（2026-12-12）；GitHub / gitee 双端 Release 与 tag 齐，本机全局 `omp` 已部署同版。
+- 下一轮：官方 `v19.6.0` 已于 2026-12-13 发布，等待 `i18n:status` / `i18n:align` 开轮。
+- 续作先读：`docs/local/STATUS.md`（滚动状态）、`docs/local/knowledge/PLAYBOOK.md`（操作手册）、
+  `docs/local/RELEASE-POSTCHECK-v19.5.1-zh.md`（上一轮回验）。
+- 历史任务书在 `docs/local/ACTIVE-TASK-*.md` / `*-summary.md`（存档，非执行 SoT）。
 
 ### 硬约束（摘要）
 

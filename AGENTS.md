@@ -7,7 +7,7 @@
 | What | Chinese localization fork of Oh My Pi — not upstream `can1357/oh-my-pi` |
 | Public | https://github.com/feigo313/oh-my-pi-zh · branch `master` · mirror https://gitee.com/atrix313/oh-my-pi-zh （两端均于 2026-11-05 从 `omp-zh-i18n` 改名；旧 slug 两端都仍跳转/可 fetch，已装版本不受影响） |
 | Upstream remote | `upstream` → `https://github.com/can1357/oh-my-pi.git` |
-| Current baseline | coding-agent **18.16.0-zh** (official tag `v18.16.0` = `650f3a10`; X/Y upstream change triggers a new zh release) |
+| Current baseline | coding-agent **19.5.1-zh** (official tag `v19.5.1` = `1260b674`; X/Y upstream change triggers a new zh release) |
 | Primary work | `packages/coding-agent/src/i18n/lang/zh-*.json` + required en SoT / wiring (`interceptor.ts`, settings UI) and the tui translation seam (`packages/tui/src/i18n-host.ts`) |
 
 **Defaults for agents**
@@ -44,7 +44,8 @@ These exist on this machine, are **not tracked**, and must not be force-added fo
 
 | Need | File |
 |---|---|
-| Session entry / Chinese collab norms | `CLAUDE.md` (tracked; its version/status lines are stale — trust git log) |
+| Current state (rolling) | `docs/local/STATUS.md` (local-only) |
+| Session entry / Chinese collab norms | `CLAUDE.md` (tracked) |
 | zh release log | `CHANGELOG.zh.md` (root, tracked) |
 | **Canonical** zh release process | `docs/local/I18N-RELEASE-WORKFLOW.md` (local-only SoT) |
 | Historical status / worklogs | `docs/local/*` (archives; workflow file wins on conflict) |
