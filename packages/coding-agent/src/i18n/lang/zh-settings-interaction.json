@@ -233,6 +233,8 @@
   "settings.steeringMode.options.all.label": "全部",
   "settings.steeringMode.options.one-at-a-time.description": "按顺序逐条处理消息",
   "settings.steeringMode.options.one-at-a-time.label": "逐条处理",
+  "settings.steeringTarget.description": "agent 工作时 Enter 的作用：steer 把消息发给 agent；aside 以 agent 的口吻立即作答，每轮运行开一条侧线对话，只把 agent 必须行动的请求转向它",
+  "settings.steeringTarget.label": "引导目标",
   "settings.stream.redactPatterns.description": "除 env/secrets.yml 的值和内置凭据形态外,额外对每行流式输出进行脱敏的正则表达式",
   "settings.stream.redactPatterns.label": "额外脱敏规则",
   "settings.stream.serverUrl.description": "`omp stream` 使用的实时流服务器(https://host[:port]);观看地址为 <base>/<你的 Stencil 用户名>",

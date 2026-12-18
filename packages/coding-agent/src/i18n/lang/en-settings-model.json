@@ -69,6 +69,8 @@
   "settings.defaultThinkingLevel.options.medium.label": "medium",
   "settings.defaultThinkingLevel.options.minimal.description": "Very brief reasoning (~1k tokens)",
   "settings.defaultThinkingLevel.options.minimal.label": "min",
+  "settings.defaultThinkingLevel.options.persistent.description": "Sustained reasoning for long-running tasks",
+  "settings.defaultThinkingLevel.options.persistent.label": "persistent",
   "settings.defaultThinkingLevel.options.xhigh.description": "Extended reasoning (~32k tokens)",
   "settings.defaultThinkingLevel.options.xhigh.label": "xhigh",
   "settings.encourageEdits.description": "Require the edit tool for file edits and forbid sed/perl/python edits",

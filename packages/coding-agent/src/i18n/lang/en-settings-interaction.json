@@ -233,6 +233,8 @@
   "settings.steeringMode.options.all.label": "All",
   "settings.steeringMode.options.one-at-a-time.description": "Process messages sequentially",
   "settings.steeringMode.options.one-at-a-time.label": "One at a Time",
+  "settings.steeringTarget.description": "What Enter does while the agent works: steer sends the message to the agent; aside answers it right away in the agent's voice, from one side conversation per run, and steers the agent only with requests it must act on",
+  "settings.steeringTarget.label": "Steering Target",
   "settings.stream.redactPatterns.description": "Additional regular expressions redacted from every streamed row, on top of env/secrets.yml values and built-in credential shapes",
   "settings.stream.redactPatterns.label": "Extra Redaction Patterns",
   "settings.stream.serverUrl.description": "Live stream server used by `omp stream` (https://host[:port]); viewers watch at <base>/<your Stencil username>",

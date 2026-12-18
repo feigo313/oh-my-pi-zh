@@ -69,6 +69,8 @@
   "settings.defaultThinkingLevel.options.medium.label": "中",
   "settings.defaultThinkingLevel.options.minimal.description": "极简推理（约 1k tokens）",
   "settings.defaultThinkingLevel.options.minimal.label": "最小",
+  "settings.defaultThinkingLevel.options.persistent.description": "面向长时任务的持续推理",
+  "settings.defaultThinkingLevel.options.persistent.label": "持续",
   "settings.defaultThinkingLevel.options.xhigh.description": "扩展推理（约 32k tokens）",
   "settings.defaultThinkingLevel.options.xhigh.label": "超高",
   "settings.encourageEdits.description": "改文件必须用 edit 工具，并禁用 sed/perl/python 式修改",

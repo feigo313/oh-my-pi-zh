@@ -9,7 +9,7 @@
  * (`styles/panels/usage-dashboard.ts`): provider cards in columns, a
  * width-fitted calendar, the classic report under Details.
  */
-import { resolveUsedFraction, type UsageReport } from "@oh-my-pi/pi-ai";
+import { resolveUsedFraction, type UsageModelShare, type UsageReport } from "@oh-my-pi/pi-ai";
 import { type JSXNode, untrack } from "@oh-my-pi/pi-tui";
 import { formatDuration } from "@oh-my-pi/pi-utils";
 import type { TspSpan, TspTableColumn, TspText, TspTone } from "@oh-my-pi/pi-wire";
@@ -18,7 +18,10 @@ import { formatAiuCredits } from "../../../session/aiu-billing";
 import {
 	bindExhaustedUsageWindows,
 	collapseSharedUsageReports,
+	formatAllowance,
 	formatLimitTitle,
+	formatModelShare,
+	isCriticalAllowance,
 	shownWindowLabel,
 	summarizeUsageResetCredits,
 } from "../../../session/usage-display";
@@ -58,6 +61,13 @@ import { t } from "../../../i18n";
 /** Weeks the native calendar covers (a year). */
 const CALENDAR_WEEKS = 53;
 const CALENDAR_ROW_LABELS = ["M", "", "W", "", "F", "", ""];
+
+/** The reason an unavailable account card shows: ULTRA reports a temporary outage, every other provider simply has no data yet. */
+function unavailableReason(provider: string): string {
+	return provider === "google-ai-ultra"
+		? t("ui.usageDashboard.temporarilyUnavailable", "Usage temporarily unavailable")
+		: t("ui.usageDashboard.accountUnavailable", "no usage data");
+}
 
 const STATUS_DOT: Readonly<Record<NonNullable<LimitStatus>, { token: string; label: string }>> = {
 	exhausted: { token: "error", label: "Exhausted" },
@@ -202,7 +212,11 @@ function Stats(props: {
 			<StatTile
 				id="quota"
 				label="Tightest quota"
-				value={leftSpans(tightest.fraction, tightest.row.status)}
+				value={
+					tightest.row.allowance
+						? allowanceSpans(tightest.row.allowance)
+						: leftSpans(tightest.fraction, tightest.row.status)
+				}
 				sub={dim(where)}
 				title={reset ? `${where} · ${reset.title}` : where}
 			/>
@@ -280,8 +294,38 @@ function Stats(props: {
 	);
 }
 
+function allowanceSpans(limit: NonNullable<QuotaRow["allowance"]>): TspSpan[] {
+	const color = isCriticalAllowance(limit) ? "error" : (pressureTone(limit.status) ?? "success");
+	return [{ s: color, t: formatAllowance(limit)! }];
+}
+
+const SHARE_COLORS = ["accent", "info", "success", "user", "muted"];
+
+/** The track spans usage so far, not the monthly cap. */
+function ModelShares(props: { readonly shares: readonly UsageModelShare[] }): JSXNode {
+	const total = props.shares.reduce((sum, share) => sum + share.usedPercentage, 0);
+	if (!total) return null;
+	const parts = props.shares.map((share, index) => ({
+		value: share.usedPercentage / total,
+		token: SHARE_COLORS[index % SHARE_COLORS.length],
+		label: formatModelShare(share),
+	}));
+	return (
+		<col gap="xs">
+			<text spans={dim("Share of monthly usage by model")} />
+			<meter value={1} parts={parts} style="bar" size="sm" aria="Share of monthly usage by model" />
+			<row gap="sm" wrap>
+				{parts.map(part => (
+					<text spans={[{ s: part.token, t: "● " }, { t: part.label }]} wrap="word" />
+				))}
+			</row>
+		</col>
+	);
+}
+
 function QuotaWindow(props: { readonly model: UsageDashboardModel; readonly row: QuotaRow; readonly index: number }) {
 	const { row } = props;
+	const critical = row.allowance && isCriticalAllowance(row.allowance);
 	const label: TspSpan[] = [{ t: sanitizeDisplayLine(row.label) }];
 	if (row.windowTag) label.push({ s: "dim", t: ` ${sanitizeDisplayLine(row.windowTag)}` });
 	const reset = row.resetMs === undefined ? undefined : resetLabel(props.model.nowMs, row.resetMs);
@@ -291,7 +335,12 @@ function QuotaWindow(props: { readonly model: UsageDashboardModel; readonly row:
 			{row.fraction === undefined ? (
 				<text
 					role="omp.usage.amount"
-					spans={[{ s: pressureTone(row.status) ?? "muted", t: amountText(row.amount, row.status, true) }]}
+					spans={[
+						{
+							s: pressureTone(row.status) ?? "muted",
+							t: amountText(row.amount, row.status, true),
+						},
+					]}
 					truncate="end"
 				/>
 			) : (
@@ -300,9 +349,13 @@ function QuotaWindow(props: { readonly model: UsageDashboardModel; readonly row:
 						value={Math.min(Math.max(row.fraction, 0), 1)}
 						style="bar"
 						size="md"
-						tone={meterTone(row.status)}
+						tone={critical ? "error" : meterTone(row.status)}
 					/>,
-					<text role="omp.usage.pct" spans={leftSpans(row.fraction, row.status)} />,
+					row.allowance ? (
+						<text spans={allowanceSpans(row.allowance)} />
+					) : (
+						<text role="omp.usage.pct" spans={leftSpans(row.fraction, row.status)} />
+					),
 					reset && <text role="omp.usage.reset" spans={dim(reset.text)} title={reset.title} />,
 				]
 			)}
@@ -349,9 +402,7 @@ function Provider(props: { readonly model: UsageDashboardModel; readonly card: P
 		);
 	}
 	for (const account of card.unavailableAccounts) {
-		const line = t("ui.usageDashboard.accountUnavailable", "{account}: no usage data", {
-			account: sanitizeDisplayLine(account),
-		});
+		const line = `${sanitizeDisplayLine(account)}: ${unavailableReason(card.provider)}`;
 		who.push(
 			<text role="omp.usage.provider.meta" spans={[{ s: "warning", t: line }]} truncate="middle" title={line} />,
 		);
@@ -636,7 +687,11 @@ function DetailReport(props: { readonly model: UsageDashboardModel; readonly car
 	const unavailable = card.unavailableAccounts;
 	const facts: { k: TspText; v: TspText }[] = [];
 	const notes = [...new Set(reports.flatMap(report => report.notes ?? []))];
-	if (notes.length > 0) facts.push({ k: [{ s: "muted", t: "Notes" }], v: sanitizeDisplayLine(notes.join(" • ")) });
+	if (notes.length > 0)
+		facts.push({
+			k: [{ s: "muted", t: "Notes" }],
+			v: sanitizeDisplayLine(notes.join(" • ")),
+		});
 	for (const [index, report] of reports.entries()) {
 		const resets = summarizeUsageResetCredits(report.resetCredits, nowMs);
 		if (!resets || resets.bankedCount <= 0) continue;
@@ -657,23 +712,36 @@ function DetailReport(props: { readonly model: UsageDashboardModel; readonly car
 			});
 		}
 		if (resets.redeemableCount === 0 && resets.unavailableReason)
-			value.push({ s: "muted", t: ` · unavailable: ${sanitizeDisplayLine(resets.unavailableReason)}` });
+			value.push({
+				s: "muted",
+				t: ` · unavailable: ${sanitizeDisplayLine(resets.unavailableReason)}`,
+			});
 		const first = report.limits[0];
 		facts.push({
-			k: [{ s: "muted", t: `Resets · ${accountLabel(report, first?.scope.projectId, index)}` }],
+			k: [
+				{
+					s: "muted",
+					t: `Resets · ${accountLabel(report, first?.scope.projectId, index)}`,
+				},
+			],
 			v: value,
 		});
 	}
 	const buckets = new Map<string, { label: string; window?: string; rows: Record<string, TspText>[] }>();
 	const limitNotes = new Set<string>();
 	for (const [index, report] of reports.entries()) {
+		if (card.provider === "google-ai-ultra") continue;
 		for (const limit of report.limits) {
 			const label = sanitizeDisplayLine(formatLimitTitle(limit));
 			const key = bucketKey(label, limit);
 			let bucket = buckets.get(key);
 			if (!bucket) {
 				const window = shownWindowLabel(label, limit.window?.label ?? limit.window?.id ?? limit.scope.windowId);
-				bucket = { label, window: window === undefined ? undefined : sanitizeDisplayLine(window), rows: [] };
+				bucket = {
+					label,
+					window: window === undefined ? undefined : sanitizeDisplayLine(window),
+					rows: [],
+				};
 				buckets.set(key, bucket);
 			}
 			const fraction = resolveUsedFraction(limit);
@@ -727,21 +795,26 @@ function DetailReport(props: { readonly model: UsageDashboardModel; readonly car
 					spans={[
 						{
 							s: "muted",
-							t: t("ui.usageDashboard.accountUnavailable", "{account}: no usage data", {
-								account: sanitizeDisplayLine(label),
-							}),
+							t: `${sanitizeDisplayLine(label)}: ${unavailableReason(card.provider)}`,
 						},
 					]}
 					wrap="word"
 				/>
 			))}
 			{facts.length > 0 && <kv key="facts" items={facts} layout="grid" role="omp.usage.facts" />}
-			{buckets.size > 0
-				? [
-						<table key="limits" cols={LIMIT_COLUMNS} rows={rows} role="omp.usage.limits" />,
-						[...limitNotes].map(note => <text spans={[{ s: "muted", t: note }]} wrap="word" />),
-					]
-				: unavailable.length === 0 && <text spans={[{ s: "muted", t: "No quotas reported" }]} truncate="end" />}
+			{card.provider === "google-ai-ultra"
+				? card.windows.map((row, index) => (
+						<col key={`account${index}`}>
+							<QuotaWindow model={model} row={row} index={index} />
+							{row.allowance?.modelUsages && <ModelShares shares={row.allowance.modelUsages} />}
+						</col>
+					))
+				: buckets.size > 0
+					? [
+							<table key="limits" cols={LIMIT_COLUMNS} rows={rows} role="omp.usage.limits" />,
+							[...limitNotes].map(note => <text spans={[{ s: "muted", t: note }]} wrap="word" />),
+						]
+					: unavailable.length === 0 && <text spans={[{ s: "muted", t: "No quotas reported" }]} truncate="end" />}
 		</col>
 	);
 }
