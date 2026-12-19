@@ -12,6 +12,67 @@
 等的说明文案为中文;`OMP_LANG=en` 或未开语言开关时全部保持英文。参数名(`--model`)、品牌名、
 模型 id 任何情况下都不翻译。
 
+## [v19.8.2-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.8.2-zh) — 2026-12-19
+
+本版把汉化基线从官方 19.5.1 抬到 **19.8.2**（19.6.0 / 19.6.1 / 19.7.0 / 19.7.1 / 19.8.0 / 19.8.1 / 19.8.2 一并带上）。
+版本矩阵：10 个用户可见包 `19.8.2-zh`，`omptype` 与 `natives` 保持官方同号 `19.8.2`。
+
+**上游 19.6.0 – 19.8.2 里用户真正能感知的变化**（摘要；逐条出处见官方仓库 `packages/coding-agent/CHANGELOG.md` 的对应段）：
+
+- **破坏性变化**：`read` 的 `rev` 参数移除，按修订读文件改用 `git://show/<rev>:<path>`（19.6.0）；`edit` 拒绝未知 `@@:` 头
+  （含旧 `@@:begin`/`@@:end`），字面头用 `\` 转义，`provider.appendOnlyContext` 移除（19.7.0）；`/reload-plugins` 改为
+  `/reload keep`（19.7.1）；`/modelpreset switch` 改设 `modelPreset` 而不再改写 `modelRoles`，会话按名记住预设（19.6.1）；
+  `out://` 中途回复通道移除（19.6.1）。
+- **`/precise` 精确模式**（19.6.0）：Jev 检测到偷工减料时自动继续（至多 3 次纠正），与 `/plan`、`/vibe`、`/goal` 互斥；
+  19.6.1 起对疑似异常先测量或诊断再行动。
+- **`/effort persistent`**（19.6.0）：GPT-6.3 Astra 等受支持模型上的长时任务持续推理档。
+- **omp Wrapped**（19.7.1）：年度回顾卡片流 + 配乐，12 月 1 日–1 月 15 日窗口内启动时提供一次，`/wrapped [year]` 与
+  `omp wrapped [year]` 随时打开；19.8.0 起可按 `s` 标星、`g` 导出 GIF。
+- **`/reload`**（19.7.0/19.7.1）：`/refresh` 更名 `/reload`（旧名保留为别名），`tree` 子命令连子代理一起重载，`keep`
+  子命令不打断提示词缓存；缓存热时中途改动攒到下次刷新。
+- **`/live` 语音大升级**（19.7.0/19.8.2）：中途接入近期对话、边工作边说；麦克风/扬声器选择与 `live.inputDevice`/
+  `live.outputDevice`/回声消除/降噪/自动增益；19.8.2 起 Stencil Cloud 无需 Codex 登录（计入 omp pass），`live.provider`
+  可选 auto/codex/stencil。
+- **回应在终端里也更丰富**（19.6.1）：callout、可折叠详情、标签页、列、卡片网格、时间线、统计块、树；文件行引用可点击；
+  diff 逐行高亮。
+- **用量行**（19.6.0）：回合末答案下显示耗时/token/花费；`display.usage.items` 细到每请求的 Δ、TTFT、速度、缓存。
+- **computer use 一套**（19.7.0）：agent 动画光标（`computer.agentCursor`，截图不可见）、窗口级画布标注、限定范围捕获
+  与实时帧采样、字段级粘贴、系统音频实时录制、`win.axDelta()` 无障碍增量。
+- **`tools.textToolCalls`**（19.8.2）：恢复模型以文本写出的工具调用（DeepSeek、Kimi K2、Qwen-on-Ollama、`tools.format`
+  带内调用、内联 edit 恢复），默认开；关闭后此类调用报告失败而不执行。
+- **引导目标 `aside`**（19.8.2）：agent 工作时 Enter 以 agent 口吻立即作答（每轮一条侧线对话），只把必须行动的请求
+  转向 agent。
+- **`/btw` 只读工具**（19.8.2）：对话里没有答案时可用 read/grep/glob 自查，不动主 agent 的文件与状态。
+- **音频附件与增量通道**（19.8.0）：omp pass 上给 GPT-6.3 Astra 附 WAV/MP3；omp pass 会话经每会话一条 WebSocket
+  只上传变化部分，服务端拒绝时回退 HTTP（`providers.stencilDeltaTunnel`）。
+- **MCP 命名空间合并**（19.8.2）：超过 `mcp.namespaceThreshold`（默认 12 个工具）的服务器在 eval 里合并为单条
+  `mcp-<server>` 命令。
+- **其他**：`glob` 支持 `!` 排除（19.7.0）；`wait.watchdog` 安静看门狗（19.6.1）；子代理共享工作树、按波次构建验证
+  （19.6.1）；Chrome for Testing 跟随 Stable 通道（19.8.0）；模型选择器对套餐内含模型显示划线列表价 +「(included)」
+  （19.8.1）；Windows 长会话 fork/恢复提速（19.6.1/19.7.1）；Tern 附件点击编辑、提交 chip、Console 最小化等
+  （19.7.0/19.7.1）。
+
+**本版汉化侧的工作**：
+
+- **按运行时原文全量对账**：用真实渲染器探针录下 3,403 条英文原文，把「探针问到但没有中文」的 119 个键全部补上
+  （6 个设置组 + CLI 帮助 + 斜杠命令）——输入栏定制 `composer.bar` 全套（~35 键）、用量行 `display.usage`（~25 键）、
+  图片淘汰步长 `images.evictionStep`、语音通话 `live.*`（~24 键，含六款声音名）、Gemini 流式工具参数、Stencil 增量通道、
+  Yolo-Auto 关停通告、立即应用工具变更、执行以文本写出的工具调用、引导目标、持续思考档、Spotlight 排序模型、
+  计算机 agent 光标，以及 `omp wrapped` 的 CLI 帮助。同英文条目直接复用既有译文，不新造第二份中文。
+- **斜杠命令面板 260 条全部对齐**：补 6 条新命令描述（`/reload`、`/reload tree`、`/reload keep`、`/precise`、
+  `/modelpreset clear`、`/effort persistent`），`/wrapped` 与 `/live` 2 条对齐面板注册表字面量（CLI 帮助侧的长文案
+  各自保留）；命令与参数 token 在中文值里逐字保留。探针与面板注册表覆盖面有差（探针漏掉 6 个裸键），两道门互为补充。
+- **用量面板**：账户卡不可用原因拆分本地化——Google AI Ultra 报「用量暂时不可用」（临时故障档），其余服务商报
+  「无用量数据」。
+- **CLI 帮助**：2 条省略号措辞同步、2 条新会话提示键修剪；CLI 与斜杠面板共享裸键造成的 57 处碰撞按
+  [specific, generic] 双层查找链口径保持不动。
+- **设置面板**：489 → 502 项，新增设置的标签与说明全部中文；英文残留 54 项与基线持平（品牌专名档：Yolo-Auto、
+  Stencil Cloud、Codex、声音名等按口径保留英文）。
+- **README 中文界面图集重拍**：5 张全部换为 `v19.8.2-zh` 候选 exe 实拍（欢迎页 + 外观/模型/交互/工具设置页，
+  ConPTY 110×34 + GDI+ 出图），README / README.zh-CN 的版本标注与拍摄方式说明同步更新。
+- 门禁 17/17 全绿 + 源码 smoke ok：探针 missing-zh=0、palette 260/260 与上游注册表字面量一致、资源契约 3/3
+  （16,014 断言）、占位符零泄漏、命令 token 平价、类型检查 / oxlint / oxfmt / 锁文件 / 版本矩阵全部通过。
+
 ## [v19.5.1-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.5.1-zh) — 2026-12-12
 
 本版把汉化基线从官方 19.4.4 抬到 **19.5.1**（19.4.5 / 19.4.6 / 19.4.7 / 19.4.8 / 19.4.9 / 19.4.10 / 19.4.11 / 19.5.0 / 19.5.1 一并带上）。

@@ -8,7 +8,7 @@
 
 Language: [English](README.md) | **简体中文**
 
-- **当前对齐**：上游官方 **v19.5.1**（commit `1260b674592`），发布为 tag `v19.5.1-zh`
+- **当前对齐**：上游官方 **v19.8.2**（commit `e3b95344b3f`），发布为 tag `v19.8.2-zh`
 - **发布历史与质量校验**：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - **语言切换**：`OMP_LANG=zh` 优先，其次 `~/.omp/agent/config.yml` 的 `i18n.language`；设为 `en` 即回到上游英文
 
@@ -25,7 +25,7 @@ Releases 只发布**一个产物：`omp-windows-x64.exe`**——**没有 Linux /
 
 ## 中文界面实拍
 
-以下截图实拍于 `v19.5.1-zh`（2026-12）：用 ConPTY 驱动真实 omp 进程，抓取 110×34 终端字节流后逐单元格重建——不是设计稿，也不是贴图改字。
+以下截图实拍于 `v19.8.2-zh`（2026-12）：用 ConPTY 驱动真实 omp 进程，抓取 110×34 终端字节流后逐单元格重建——不是设计稿，也不是贴图改字。
 
 ### 欢迎页
 

@@ -8,7 +8,7 @@
 
 Language: **English** | [简体中文](README.zh-CN.md)
 
-- **Current alignment**: upstream official **v19.5.1** (commit `1260b674592`), published as tag `v19.5.1-zh`
+- **Current alignment**: upstream official **v19.8.2** (commit `e3b95344b3f`), published as tag `v19.8.2-zh`
 - **Release history and quality gates**: [CHANGELOG.zh.md](CHANGELOG.zh.md) (Chinese)
 - **Language switch**: `OMP_LANG=zh` wins, then `i18n.language` in `~/.omp/agent/config.yml`; set `en` (or unset) to get upstream English
 
@@ -25,7 +25,7 @@ Releases here publish **one asset: `omp-windows-x64.exe`** — there are **no Li
 
 ## Chinese UI gallery
 
-The screenshots below were captured live from `v19.5.1-zh` (Dec 2026): a real `omp` process was driven through a ConPTY and its 110×34 byte stream was replayed into a cell grid — no mockups, no redrawn text.
+The screenshots below were captured live from `v19.8.2-zh` (Dec 2026): a real `omp` process was driven through a ConPTY and its 110×34 byte stream was replayed into a cell grid — no mockups, no redrawn text.
 
 ### Welcome screen
 
