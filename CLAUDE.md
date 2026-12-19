@@ -11,7 +11,7 @@
 | 路径 | `G:\oh-my-pi-i18n` |
 | 性质 | Oh My Pi 中文汉化工作区 / 公开项目 **oh-my-pi-zh** |
 | 主包 | `packages/coding-agent`（CLI 名 `omp`） |
-| 基线版本 | **19.5.1-zh**（官方 `v19.5.1`） |
+| 基线版本 | **19.8.2-zh**（官方 `v19.8.2`） |
 | GitHub | https://github.com/feigo313/oh-my-pi-zh · `master` |
 | 更新节奏 | **跟官方 release**：X/Y 变化即对齐并发布 `vX.Y.Z-zh`；patch 由 `i18n:triage` 裁决 |
 
@@ -20,12 +20,12 @@
 - 用户说 **agent** / coding agent 行为 → 指 **`packages/coding-agent` 实现**，不是当前会话里的你。
 - 用户说 **i18n / 中文翻译 / zh-settings** → 指 `packages/coding-agent/src/i18n/`。
 
-## 当前状态（2026-12-13）
+## 当前状态（2026-12-19）
 
-- 最新发布：`v19.5.1-zh`（2026-12-12）；GitHub / gitee 双端 Release 与 tag 齐，本机全局 `omp` 已部署同版。
-- 下一轮：官方 `v19.6.0` 已于 2026-12-13 发布，等待 `i18n:status` / `i18n:align` 开轮。
+- 最新发布：`v19.8.2-zh`（2026-12-19）；GitHub / gitee 双端 Release 与 tag 齐，本机全局 `omp` 已部署同版。
+- 下一轮：当前不欠版；官方下次出 X.Y 新版即开轮（`i18n:status` / `i18n:align`）。
 - 续作先读：`docs/local/STATUS.md`（滚动状态）、`docs/local/knowledge/PLAYBOOK.md`（操作手册）、
-  `docs/local/RELEASE-POSTCHECK-v19.5.1-zh.md`（上一轮回验）。
+  `docs/local/RELEASE-POSTCHECK-v19.8.2-zh.md`（上一轮回验）。
 - 历史任务书在 `docs/local/ACTIVE-TASK-*.md` / `*-summary.md`（存档，非执行 SoT）。
 
 ### 硬约束（摘要）
