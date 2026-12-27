@@ -25,7 +25,7 @@ Releases here publish **one asset: `omp-windows-x64.exe`** — there are **no Li
 
 ## Chinese UI gallery
 
-The screenshots below were captured live from `v19.8.2-zh` (Dec 2026): a real `omp` process was driven through a ConPTY and its 110×34 byte stream was replayed into a cell grid — no mockups, no redrawn text.
+The screenshots below were captured live from `v19.8.14-zh` (Dec 2026): a real `omp` process was driven through a ConPTY and its 110×34 byte stream was replayed into a cell grid — no mockups, no redrawn text.
 
 ### Welcome screen
 

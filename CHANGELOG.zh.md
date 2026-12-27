@@ -31,6 +31,7 @@
 - **72 个自动类缺键补齐**：探针 66 个（设置 59 + CLI 帮助 7）+ 斜杠面板 6 个（`dose`、`text-tools` 及 4 个子命令）；删 wrapped 死键 3 对；`zh-ui.json` 补 44 个手工类键——首次询问流程（`ui.textToolCalls.*` 20 键）、默认变更场景（`ui.setupChangedDefault.*` 16 键）、模型中枢角色作用域、剂量错误、实时语音模型选择器、模型选择器后缀、write 会话编辑徽章。zh-ui.json 1388 → 1436 键。
 - **陈旧设置文案对账**：设置走动态键 `settings.<id>.*`，worklist 与探针都看不见上游改英文；全量运行时对账发现 25 条陈旧（其中 3 条语义级：文本工具调用默认值反转、`steeringTarget` 新默认、`modelRoleStorage` 含义变化），en/zh 全部按新英文重译，复验 STALE 0 / MISSING 0。
 - **11 个冲突人工裁决**：`update-cli.ts`（L-49「-zh 不自我更新成官方英文版」分流）、`model-hub`、`wizard`、`assistant-message` 等，上游新逻辑 + fork 缝包装。
+- **README 中文界面图集重拍**：5 张全部换为 `v19.8.14-zh` 候选 exe 实拍（欢迎页 + 外观/模型/交互/工具设置页，ConPTY 110×34 + GDI+ 出图，1360×856），README / README.zh-CN 的版本标注与拍摄方式说明同步更新。
 - 门禁 18/18 全绿（bun 1.5.0 复验：`TYPE_CHECK` 通过；bun 1.4.4 下的 9 个 `TS7016` 是检查器差异，非代码问题）；native 构建通过（release profile 18m37s）；exe `omp/19.8.14-zh`（SHA-256 `fa8ef46d…aad65`），`--smoke-test` ok，全局 omp 已部署。
 
 ## [v19.8.2-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.8.2-zh) — 2026-12-19
