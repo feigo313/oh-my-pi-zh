@@ -63,6 +63,7 @@ const EXTRA_HELP_FALLBACK = `Environment Variables:
   OTARI_API_KEY              - Otari AI gateway (workspace models)
   OTARI_BASE_URL             - Otari API root (EU or self-hosted, e.g. https://host/api/v1)
   VERDA_INFERENCE_API_KEY    - Verda Inference models
+  SARVAM_API_KEY             - Sarvam Token Factory models
 
   # Cloud Providers
   AWS_PROFILE                - AWS Bedrock (or AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY)
@@ -103,10 +104,7 @@ ${renderBuiltinTools("optional")}
   Browser and computer use run inside eval: toggle with the browser.enabled
   (default on) and computer.enabled (default off) settings.
 
-Plugin Options:
-  --plugin-dir <path>        Load plugin from directory (repeatable)
-
-Useful Commands:
+${chalk.bold("Useful Commands:")}
   omp agents unpack           - Export bundled subagents to ~/.omp/agent/agents (default)
   omp agents unpack --project - Export bundled subagents to ./.omp/agents`;
 

@@ -629,7 +629,11 @@ function hubProps(hub: ModelHubState): TspPickerProps {
 					: assigning.index === null
 						? t("ui.modelHub.addingFallbackFor", "Adding fallback for")
 						: t("ui.modelHub.replacingFallbackOf", "Replacing fallback of");
-			return [{ t: `${verb} ` }, { s: "strong", t: info.tag ?? info.name ?? assigning.role }];
+			const scope =
+				assigning.kind === "role" && hub.source.modelRoleStorage === "session"
+					? t("ui.modelHub.roleScopeSession", " (this session)")
+					: "";
+			return [{ t: `${verb} ` }, { s: "strong", t: `${info.tag ?? info.name ?? assigning.role}${scope}` }];
 		}
 		if (hub.configError && entry.kind !== "provider") return [{ s: "error", t: hub.configError }];
 		if (entry.kind === "provider" && hub.isRefreshing(entry.providerId))
@@ -642,21 +646,23 @@ function hubProps(hub: ModelHubState): TspPickerProps {
 				{ s: "muted", t: `F6 manages access at ${manageUrl}` },
 			];
 		}
-		const presets = rolesView ? hub.presets() : undefined;
-		if (presets && presets.names.length > 0)
+		if (!rolesView) return hub.scoped ? t("ui.modelHub.modelsScope", "--models scope") : undefined;
+		const roleHint =
+			hub.source.modelRoleStorage === "session"
+				? hub.scoped
+					? t("ui.modelHub.roleEditsSessionScoped", "Role edits: this session · --models scope")
+					: t("ui.modelHub.roleEditsSession", "Role edits: this session")
+				: hub.scoped
+					? t("ui.modelHub.modelsScope", "--models scope")
+					: t("ui.modelHub.clearedRolesAuto", "Cleared roles fall back to auto-selection");
+		const presets = hub.presets();
+		if (presets.names.length > 0)
 			return [
 				{ s: "muted", t: "Preset " },
 				presets.active ? { s: "strong", t: presets.active } : { s: "muted", t: "custom" },
-				{
-					s: "muted",
-					t: hub.scoped
-						? t("ui.modelHub.presetScopedSuffix", " · --models scope")
-						: t("ui.modelHub.presetAutoSuffix", " · Cleared roles fall back to auto-selection"),
-				},
+				{ s: "muted", t: ` · ${roleHint}` },
 			];
-		if (hub.scoped) return t("ui.modelHub.modelsScope", "--models scope");
-		if (rolesView) return t("ui.modelHub.clearedRolesAuto", "Cleared roles fall back to auto-selection");
-		return undefined;
+		return roleHint;
 	};
 	const base: TspPickerProps = {
 		title: t("ui.modelHub.models", "Models"),

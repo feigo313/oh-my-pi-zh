@@ -1,7 +1,10 @@
 import { formatDuration, SHELL_PROCESS_SELECTOR } from "@oh-my-pi/pi-utils";
 import chalk from "@oh-my-pi/pi-utils/chalk";
+import { collapseCommand } from "../async/job-manager";
 import type { DaemonState, ProcSpec, UnitScope, UnitSnapshot } from "../daemon/daemon-types";
 import { t } from "../i18n";
+
+export { collapseCommand };
 
 /** The daemon answering the board, absent when the board was read from its store offline. */
 export interface PsDaemonInfo {
@@ -35,11 +38,6 @@ export function formatCommand(spec: ProcSpec | undefined): string | undefined {
 	if (!spec) return undefined;
 	if (spec.args.includes(SHELL_PROCESS_SELECTOR)) return spec.args.at(-1);
 	return [spec.application, ...spec.args].join(" ");
-}
-
-/** Collapse a launch command to one display line (inline scripts embed newlines/tabs). */
-export function collapseCommand(command: string | undefined): string {
-	return command ? command.replaceAll(/\s+/gu, " ").trim() : "";
 }
 
 /** Display name of a unit: its label, else its key. */

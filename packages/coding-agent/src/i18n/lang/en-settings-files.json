@@ -23,7 +23,7 @@
   "settings.edit.magic.model.label": "Magic Edit Model",
   "settings.edit.mode.description": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
   "settings.edit.mode.label": "Edit Mode",
-  "settings.edit.recoverInlineEdits.description": "Execute edit payloads the model emits as plain text by converting them into edit tool calls",
+  "settings.edit.recoverInlineEdits.description": "For models that write tool calls as text, run edit payloads the model writes as plain text by converting them into edit tool calls. Follows Dangerously Enable In-Band Text Tool Calls, and shares its warning",
   "settings.edit.recoverInlineEdits.label": "Recover Inline Edit Payloads",
   "settings.edit.streamingAbort.description": "Abort streaming edit tool calls when patch preview fails",
   "settings.edit.streamingAbort.label": "Abort on Failed Preview",

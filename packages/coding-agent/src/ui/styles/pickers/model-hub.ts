@@ -112,8 +112,10 @@ function statusRow(theme: Theme, hub: ModelHubState, width: number): string {
 				`${theme.style("accent", ` ${verb} `)}${label}${theme.style("accent", ` — ${enter} picks the fallback model, ${cancel} cancels`)}`,
 			);
 		}
+		const scope =
+			hub.source.modelRoleStorage === "session" ? t("ui.modelHub.roleScopeSession", " (this session)") : "";
 		return cut(
-			`${theme.style("accent", " Assigning ")}${label}${theme.style("accent", ` — ${enter} assigns, ${cancel} cancels`)}`,
+			`${theme.style("accent", " Assigning ")}${label}${theme.style("accent", `${scope} — ${enter} assigns, ${cancel} cancels`)}`,
 		);
 	}
 	const entry = hub.activeEntry();
@@ -125,7 +127,14 @@ function statusRow(theme: Theme, hub: ModelHubState, width: number): string {
 			text = `Recently used models${scoped}`;
 			break;
 		case "roles":
-			text = "Model roles — f adds a retry fallback, cleared roles fall back to auto-selection";
+			text =
+				hub.source.modelRoleStorage === "session"
+					? t("ui.modelHub.roleEditsSession", "Role edits: this session")
+					: t("ui.modelHub.modelRoles", "Model roles");
+			text += t(
+				"ui.modelHub.rolesStatusSuffix",
+				" — f adds a retry fallback, cleared roles fall back to auto-selection",
+			);
 			break;
 		case "provider":
 			text = entry.locked

@@ -28,6 +28,7 @@ import { formatCount, formatDuration, sanitizeText } from "@oh-my-pi/pi-utils";
 import { type TspSpan, toolIntentLabel } from "@oh-my-pi/pi-wire";
 import type { PersistedSnapshot } from "../../../daemon/daemon-types";
 import type { AsyncNotifyDetails } from "../../../session/transcript/messages";
+import type { SecretObfuscator } from "../../../secrets/obfuscator";
 import { formatArtifactErrorNotice, type OutputMeta } from "../../../tools/output-meta-format";
 import { PREVIEW_LIMITS, TRUNCATE_LENGTHS } from "../../../utils/render-utils";
 import { FleetReceipt, receiptLine } from "../../fleet/thread";
@@ -424,6 +425,7 @@ export function IrcMessageBlock(props: {
 	};
 	expanded: Reactive<boolean>;
 	visible: Reactive<boolean>;
+	readonly obfuscator?: () => SecretObfuscator | undefined;
 }): JSXNode {
 	const { customType, details, timestamp } = props.message;
 	const card = ircMessage(customType, details as IrcMessageDetails | undefined, timestamp) ?? {
@@ -432,7 +434,7 @@ export function IrcMessageBlock(props: {
 	};
 	return (
 		<ToolActivity visible={props.visible} chatPart="note">
-			<IrcMessageCard message={card} expanded={() => read(props.expanded)} />
+			<IrcMessageCard message={card} expanded={() => read(props.expanded)} obfuscator={props.obfuscator} />
 		</ToolActivity>
 	);
 }
@@ -442,6 +444,7 @@ export function ParentIrcMessage(props: {
 	parentIrc: { readonly from: string; readonly body: string };
 	timestamp: number;
 	expanded: Reactive<boolean>;
+	readonly obfuscator?: () => SecretObfuscator | undefined;
 }): JSXNode {
 	const card: IrcMessage = {
 		kind: "incoming",
@@ -449,5 +452,5 @@ export function ParentIrcMessage(props: {
 		body: props.parentIrc.body,
 		timestamp: props.timestamp,
 	};
-	return <IrcMessageCard message={card} expanded={() => read(props.expanded)} />;
+	return <IrcMessageCard message={card} expanded={() => read(props.expanded)} obfuscator={props.obfuscator} />;
 }
