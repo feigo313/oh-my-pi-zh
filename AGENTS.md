@@ -7,7 +7,7 @@
 | What | Chinese localization fork of Oh My Pi — not upstream `can1357/oh-my-pi` |
 | Public | https://github.com/feigo313/oh-my-pi-zh · branch `master` · mirror https://gitee.com/atrix313/oh-my-pi-zh （两端均于 2026-11-05 从 `omp-zh-i18n` 改名；旧 slug 两端都仍跳转/可 fetch，已装版本不受影响） |
 | Upstream remote | `upstream` → `https://github.com/can1357/oh-my-pi.git` |
-| Current baseline | coding-agent **19.8.2-zh** (official tag `v19.8.2` = `e3b95344`; X/Y upstream change triggers a new zh release) |
+| Current baseline | coding-agent **19.8.14-zh** (official tag `v19.8.14` = `b5d5c078`; X/Y upstream change triggers a new zh release) |
 | Primary work | `packages/coding-agent/src/i18n/lang/zh-*.json` + required en SoT / wiring (`interceptor.ts`, settings UI) and the tui translation seam (`packages/tui/src/i18n-host.ts`) |
 
 **Defaults for agents**

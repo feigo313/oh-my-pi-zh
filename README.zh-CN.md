@@ -8,7 +8,7 @@
 
 Language: [English](README.md) | **简体中文**
 
-- **当前对齐**：上游官方 **v19.8.2**（commit `e3b95344b3f`），发布为 tag `v19.8.2-zh`
+- **当前对齐**：上游官方 **v19.8.14**（commit `b5d5c0788df`），发布为 tag `v19.8.14-zh`
 - **发布历史与质量校验**：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - **语言切换**：`OMP_LANG=zh` 优先，其次 `~/.omp/agent/config.yml` 的 `i18n.language`；设为 `en` 即回到上游英文
 

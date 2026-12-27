@@ -12,6 +12,27 @@
 等的说明文案为中文;`OMP_LANG=en` 或未开语言开关时全部保持英文。参数名(`--model`)、品牌名、
 模型 id 任何情况下都不翻译。
 
+## [v19.8.14-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.8.14-zh) — 2026-12-27
+
+本版把汉化基线从官方 19.8.2 抬到 **19.8.14**（19.8.3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 一并带上，仅 Z 变化）。
+版本矩阵：10 个用户可见包 `19.8.14-zh`，`omptype` 与 `natives` 保持官方同号 `19.8.14`。
+
+**上游 19.8.3 – 19.8.14 里用户真正能感知的变化**（摘要；逐条出处见官方仓库 `packages/coding-agent/CHANGELOG.md` 的对应段）：
+
+- **破坏性变化**：文本工具调用默认不再执行（19.8.12）——文件、网页或图片都可能诱使模型写出一个调用，首次出现时询问是否针对该模型启用；`steeringTarget` 默认改为 `aside`（19.8.12）；`providers.stencilDeltaTunnel` 更名 `providers.deltaTunnel`，旧值自动迁移（19.8.3）；omp Wrapped 整体移除（19.8.4）；Factory Droid 提供商移除（19.8.3）。
+- **默认变更询问**（19.8.13）：更新后若某设置默认值变了、而你显式配过自己的值，omp 提示一次「保留我的 / 试试新默认」并说明变化。
+- **`/dose`**（19.8.13）：在 Stencil Cloud 上对 Muse Glimmer 1.5 应用、缩放或混合预设、调单个神经元；`/dose off` 关闭。
+- **Sarvam Token Factory**（19.8.8）：`/login sarvam` 或 `SARVAM_API_KEY` 接入。
+- **`/live` 空闲自动停**（19.8.5）：10 分钟无语音或 agent 工作即结束通话，`live.idleStopMinutes` 可改。
+- **其他**：`task.promptCacheFanout`（19.8.5）同批子代理共享提示缓存；`display.requestStatusDelaySeconds`（19.8.5）延迟显示请求状态行；Spotlight 可按 `find` / 子代理单独开关（19.8.13）；Nix 预编译安装（19.8.14）；Python 子系统随 `python/` 整体移除。
+
+**本版汉化侧的工作**：
+
+- **72 个自动类缺键补齐**：探针 66 个（设置 59 + CLI 帮助 7）+ 斜杠面板 6 个（`dose`、`text-tools` 及 4 个子命令）；删 wrapped 死键 3 对；`zh-ui.json` 补 44 个手工类键——首次询问流程（`ui.textToolCalls.*` 20 键）、默认变更场景（`ui.setupChangedDefault.*` 16 键）、模型中枢角色作用域、剂量错误、实时语音模型选择器、模型选择器后缀、write 会话编辑徽章。zh-ui.json 1388 → 1436 键。
+- **陈旧设置文案对账**：设置走动态键 `settings.<id>.*`，worklist 与探针都看不见上游改英文；全量运行时对账发现 25 条陈旧（其中 3 条语义级：文本工具调用默认值反转、`steeringTarget` 新默认、`modelRoleStorage` 含义变化），en/zh 全部按新英文重译，复验 STALE 0 / MISSING 0。
+- **11 个冲突人工裁决**：`update-cli.ts`（L-49「-zh 不自我更新成官方英文版」分流）、`model-hub`、`wizard`、`assistant-message` 等，上游新逻辑 + fork 缝包装。
+- 门禁 18/18 全绿（bun 1.5.0 复验：`TYPE_CHECK` 通过；bun 1.4.4 下的 9 个 `TS7016` 是检查器差异，非代码问题）；native 构建通过（release profile 18m37s）；exe `omp/19.8.14-zh`（SHA-256 `fa8ef46d…aad65`），`--smoke-test` ok，全局 omp 已部署。
+
 ## [v19.8.2-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.8.2-zh) — 2026-12-19
 
 本版把汉化基线从官方 19.5.1 抬到 **19.8.2**（19.6.0 / 19.6.1 / 19.7.0 / 19.7.1 / 19.8.0 / 19.8.1 / 19.8.2 一并带上）。
