@@ -334,7 +334,7 @@
   "settings.retry.fallbackOn.options.usage-limit.label": "仅用量限制",
   "settings.retry.fallbackRevertPolicy.description": "回退后何时切回主模型",
   "settings.retry.fallbackRevertPolicy.label": "回退还原策略",
-  "settings.retry.fallbackRevertPolicy.options.cooldown-expiry.description": "抑制窗口结束后切回主模型",
+  "settings.retry.fallbackRevertPolicy.options.cooldown-expiry.description": "在抑制窗口结束后，或用量回退后用量恢复时切回主模型",
   "settings.retry.fallbackRevertPolicy.options.cooldown-expiry.label": "冷却期到期",
   "settings.retry.fallbackRevertPolicy.options.never.description": "保持回退模型直到手动切换",
   "settings.retry.fallbackRevertPolicy.options.never.label": "从不",

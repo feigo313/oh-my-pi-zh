@@ -92,6 +92,8 @@
   "settings.compaction.spotlightTargetTokens.options.48000.label": "48K tokens",
   "settings.compaction.spotlightTargetTokens.options.64000.label": "64K tokens",
   "settings.compaction.spotlightTargetTokens.options.96000.label": "96K tokens",
+  "settings.compaction.snapcompactReminder.description": "After SnapCompact, remind the model that it can grep and read earlier tool calls and output at history://current/archive",
+  "settings.compaction.snapcompactReminder.label": "Snapcompact Recovery Reminder",
   "settings.compaction.strategy.description": "Choose in-place context-full maintenance, auto-handoff, surgical shake (drop heavy content), snapcompact (archive history as dense images), or disable auto maintenance (off)",
   "settings.compaction.strategy.label": "Compaction Strategy",
   "settings.compaction.strategy.options.context-full.description": "Summarize in-place and keep the current session",

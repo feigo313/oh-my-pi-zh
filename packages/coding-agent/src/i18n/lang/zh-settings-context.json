@@ -92,6 +92,8 @@
   "settings.compaction.spotlightTargetTokens.options.48000.label": "4.8 万 tokens",
   "settings.compaction.spotlightTargetTokens.options.64000.label": "6.4 万 tokens",
   "settings.compaction.spotlightTargetTokens.options.96000.label": "9.6 万 tokens",
+  "settings.compaction.snapcompactReminder.description": "SnapCompact 之后，提醒模型可以使用 grep 和 read 读取更早的工具调用及输出，位置为 history://current/archive",
+  "settings.compaction.snapcompactReminder.label": "Snapcompact 恢复提醒",
   "settings.compaction.strategy.description": "选择上下文完整就地维护、自动交接、外科式摇动（丢弃重内容）、快照压缩（归档为密集位图）或禁用自动维护（关闭）",
   "settings.compaction.strategy.label": "压缩策略",
   "settings.compaction.strategy.options.context-full.description": "就地总结并保留当前会话",
