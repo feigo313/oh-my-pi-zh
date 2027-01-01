@@ -174,6 +174,11 @@ export function summarizeUsageResetCredits(
 	};
 }
 
+export type UsageCreditTranslator = (key: string, fallback: string, params?: Record<string, unknown>) => string;
+
+const identityCreditTranslator: UsageCreditTranslator = (_key, fallback, params) =>
+	fallback.replace(/\{(\w+)\}/g, (match, key: string) => (params?.[key] !== undefined ? String(params[key]) : match));
+
 /** Purchased credits as every usage display words them. */
 export interface UsageCreditsSummary {
 	/** `1,234.5 credits`, `<0.01 credits`, `unlimited credits`, `credits available`, `no credits` or `credit balance unknown`. */
@@ -189,17 +194,23 @@ export interface UsageCreditsSummary {
 
 const CREDIT_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
-function formatCreditBalance(value: number): string {
-	if (value > 0 && value < 0.01) return "<0.01 credits";
-	if (value < 0 && value > -0.01) return ">-0.01 credits";
-	return `${CREDIT_FORMAT.format(value || 0)} credits`;
+function formatCreditBalance(value: number, translate: UsageCreditTranslator): string {
+	if (value > 0 && value < 0.01) return translate("ui.usageCredits.lessThanPointZeroOne", "<0.01 credits");
+	if (value < 0 && value > -0.01)
+		return translate("ui.usageCredits.greaterThanNegativePointZeroOne", ">-0.01 credits");
+	return translate("ui.usageCredits.balance", "{value} credits", { value: CREDIT_FORMAT.format(value || 0) });
 }
 
 /**
  * Credits worth showing: any the account holds, or the reason they cannot pay
  * once included usage is spent. An account with none and allowance left shows nothing.
+ * The optional translator keeps plain CLI output English while allowing TUI callers
+ * to localize the same summary.
  */
-export function summarizeUsageCredits(report: Pick<UsageReport, "credits">): UsageCreditsSummary | undefined {
+export function summarizeUsageCredits(
+	report: Pick<UsageReport, "credits">,
+	translate: UsageCreditTranslator = identityCreditTranslator,
+): UsageCreditsSummary | undefined {
 	const credits = report.credits;
 	if (!credits) return undefined;
 	const funding = credits.funding;
@@ -210,33 +221,39 @@ export function summarizeUsageCredits(report: Pick<UsageReport, "credits">): Usa
 	if (!holds && funding !== "credits" && funding !== "blocked") return undefined;
 	const balance =
 		credits.unlimited === true
-			? "unlimited credits"
+			? translate("ui.usageCredits.unlimited", "unlimited credits")
 			: balanceValue !== undefined
-				? formatCreditBalance(balanceValue)
+				? formatCreditBalance(balanceValue, translate)
 				: credits.hasCredits === true
-					? "credits available"
+					? translate("ui.usageCredits.available", "credits available")
 					: credits.hasCredits === false
-						? "no credits"
-						: "credit balance unknown";
+						? translate("ui.usageCredits.none", "no credits")
+						: translate("ui.usageCredits.unknown", "credit balance unknown");
 	const stopped =
 		holds && credits.overageLimitReached === true
-			? "overage cap reached"
+			? translate("ui.usageCredits.overageCapReached", "overage cap reached")
 			: holds && credits.spendCapReached === true
-				? "spend cap reached"
+				? translate("ui.usageCredits.spendCapReached", "spend cap reached")
 				: undefined;
 	if (funding === "credits") {
 		return {
 			balance,
 			funding,
-			text: `${balance} · paying for requests`,
-			short: `${balance} · paying`,
+			text: translate("ui.usageCredits.payingForRequests", "{balance} · paying for requests", { balance }),
+			short: translate("ui.usageCredits.paying", "{balance} · paying", { balance }),
 			tone: "warning",
 		};
 	}
 	if (!stopped) return { balance, funding, text: balance, short: balance };
 	// A cap only stops requests once the included allowance is gone.
 	const tone = funding === "blocked" ? "error" : undefined;
-	return { balance, funding, text: `${balance} · ${stopped}`, short: `${balance} · capped`, tone };
+	return {
+		balance,
+		funding,
+		text: translate("ui.usageCredits.cappedWithReason", "{balance} · {reason}", { balance, reason: stopped }),
+		short: translate("ui.usageCredits.capped", "{balance} · capped", { balance }),
+		tone,
+	};
 }
 
 function isExhaustedLimit(limit: UsageLimit): boolean {

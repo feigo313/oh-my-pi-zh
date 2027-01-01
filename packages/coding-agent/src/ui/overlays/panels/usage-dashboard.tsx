@@ -414,7 +414,10 @@ function Provider(props: { readonly model: UsageDashboardModel; readonly card: P
 					{ s: "muted", t: owner },
 				]}
 				wrap="word"
-				title={`Purchased credits · ${summary.text}${owner}`}
+				title={t("ui.usageCredits.purchasedTitle", "Purchased credits · {text}{owner}", {
+					text: summary.text,
+					owner,
+				})}
 			/>,
 		);
 	}
@@ -730,10 +733,17 @@ function DetailReport(props: { readonly model: UsageDashboardModel; readonly car
 			v: sanitizeDisplayLine(notes.join(" • ")),
 		});
 	for (const [index, report] of reports.entries()) {
-		const credits = summarizeUsageCredits(report);
+		const credits = summarizeUsageCredits(report, t);
 		if (!credits) continue;
 		facts.push({
-			k: [{ s: "muted", t: `Credits · ${sanitizeDisplayLine(creditAccountLabel(report, reports, index))}` }],
+			k: [
+				{
+					s: "muted",
+					t: t("ui.usageCredits.accountLabel", "Credits · {account}", {
+						account: sanitizeDisplayLine(creditAccountLabel(report, reports, index)),
+					}),
+				},
+			],
 			v: [{ s: credits.tone ?? "muted", t: credits.text }],
 		});
 	}

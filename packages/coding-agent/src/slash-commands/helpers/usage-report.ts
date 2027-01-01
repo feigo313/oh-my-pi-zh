@@ -21,6 +21,7 @@ import { formatRemainingOnlyTotal } from "./usage-amounts";
 import type { Settings } from "../../config/settings";
 import { usageRefreshIntervalMs } from "../../config/model-settings";
 import type { AuthStorage } from "../../session/auth-storage";
+import { t } from "../../i18n";
 
 /**
  * Usage reports for a user who asked for them (`/usage`, the dashboard's refresh). With
@@ -94,7 +95,7 @@ function reportLabel(report: UsageReport, peers: readonly UsageReport[]): string
 
 /** The purchased credits an account holds or needs, when worth showing. */
 function formatCreditLine(report: UsageReport, peers: readonly UsageReport[]): string[] {
-	const credits = summarizeUsageCredits(report);
+	const credits = summarizeUsageCredits(report, t);
 	return credits ? [`- ${reportLabel(report, peers)}: ${credits.text}`] : [];
 }
 

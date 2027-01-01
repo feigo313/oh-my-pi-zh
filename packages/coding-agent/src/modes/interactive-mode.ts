@@ -1278,7 +1278,13 @@ export class InteractiveMode implements InteractiveModeContext {
 		// An agent run elsewhere has no turn to stop apart from its job, and cancelling that ends the agent. omp
 		// offers only Kill for it; a host that still draws Stop turn must not end the agent with it.
 		if (ref?.runsElsewhere) {
-			this.showWarning(`Agent ${id} runs outside this session, so its turn cannot be stopped. Use Kill to end it.`);
+			this.showWarning(
+				t(
+					"ui.interactive.agentRunsElsewhere",
+					"Agent {id} runs outside this session, so its turn cannot be stopped. Use Kill to end it.",
+					{ id },
+				),
+			);
 			return;
 		}
 		const handle = ref?.session;

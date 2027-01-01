@@ -1236,7 +1236,11 @@ export class InputController {
 
 	/** For a message to agent `id` that comes back while another view is open: that view's editor would send it elsewhere. */
 	#warnUnsent(id: string): void {
-		this.ctx.showWarning(`A message to ${id} was not sent. Press Up in an empty editor to recall it.`);
+		this.ctx.showWarning(
+			t("ui.input.unsentWarning", "A message to {id} was not sent. Press Up in an empty editor to recall it.", {
+				id,
+			}),
+		);
 	}
 
 	/** The interrupt (Esc in the composer, Stop on the main session): cancels side panels, maintenance, the loop, the turn; twice on an empty draft, the rewind. */
@@ -4366,10 +4370,14 @@ export class InputController {
 			if (!result) {
 				const unset = cycleOrder.filter(role => role !== "default" && !session.settings.getModelRole(role));
 				const reason = unset.length
-					? `Unset cycle roles: ${previewLine(sanitizeText(unset.join(", ")), TRUNCATE_LENGTHS.SHORT)}.`
-					: "Need at least two role models to cycle.";
-				const location = this.ctx.focusedAgentId ? " in the main session" : "";
-				this.ctx.showStatus(`${reason} Open /model → Roles${location}.`);
+					? t("ui.input.unsetCycleRoles", "Unset cycle roles: {roles}.", {
+							roles: previewLine(sanitizeText(unset.join(", ")), TRUNCATE_LENGTHS.SHORT),
+						})
+					: t("ui.input.needTwoRoleModels", "Need at least two role models to cycle.");
+				const location = this.ctx.focusedAgentId ? t("ui.input.mainSessionLocation", " in the main session") : "";
+				this.ctx.showStatus(
+					t("ui.input.roleCycleStatus", "{reason} Open /model → Roles{location}.", { reason, location }),
+				);
 				return;
 			}
 

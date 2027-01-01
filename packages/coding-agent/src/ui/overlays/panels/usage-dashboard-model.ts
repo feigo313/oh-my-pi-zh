@@ -261,7 +261,7 @@ export function buildProviderCards(
 			report.metadata?.daybreak === true ? [accountIdentity(report, index)] : [],
 		);
 		const credits = providerReports.flatMap((report, index) => {
-			const summary = summarizeUsageCredits(report);
+			const summary = summarizeUsageCredits(report, t);
 			return summary?.tone ? [{ account: creditAccountLabel(report, providerReports, index), summary }] : [];
 		});
 		const card: ProviderCard = {

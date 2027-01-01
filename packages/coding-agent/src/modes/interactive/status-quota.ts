@@ -10,6 +10,7 @@
 import { RETRY_AFTER_WINDOW_ID, type UsageReport, usageSubscriptionPlan } from "@oh-my-pi/pi-ai";
 import { quotaTierFor } from "@oh-my-pi/pi-catalog/compat/behavior";
 import { summarizeUsageCredits, summarizeUsageResetCredits } from "../../session/usage-display";
+import { t } from "../../i18n";
 import type { StatusQuota } from "../../ui/status/facts";
 import type { CodexResetUsageSnapshot } from "../view-model/overlays/codex-reset-fireworks";
 import type { StatusAccountIdentity, StatusLineHost } from "../view-model/status-line/host";
@@ -211,7 +212,7 @@ export function quotaFromReports(
 		(context.provider !== undefined &&
 			activeModelId !== undefined &&
 			quotaTierFor(context.provider, activeModelId) === "spark");
-	const creditSummary = !ownMeter && creditReport ? summarizeUsageCredits(creditReport) : undefined;
+	const creditSummary = !ownMeter && creditReport ? summarizeUsageCredits(creditReport, t) : undefined;
 	const paidCredits = creditSummary?.funding === "credits" ? { balance: creditSummary.balance } : undefined;
 	if (!fiveHour && !daily && !sevenDay && !monthly && !resetCredits && !paidCredits && !limitedAccounts) {
 		return undefined;

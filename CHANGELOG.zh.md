@@ -12,6 +12,26 @@
 等的说明文案为中文;`OMP_LANG=en` 或未开语言开关时全部保持英文。参数名(`--model`)、品牌名、
 模型 id 任何情况下都不翻译。
 
+## [v19.9.1-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.9.1-zh) — 2027-01-01
+
+本版把汉化基线从官方 19.8.14 抬到 **19.9.1**（19.8.15 / 19.8.16、19.9.0 / 19.9.1 一并带上）。版本矩阵：10 个用户可见包 `19.9.1-zh`，`omptype` 与 `natives` 保持官方同号 `19.9.1`。
+
+**上游用户可见变化（摘要；逐条出处见官方仓库 `packages/coding-agent/CHANGELOG.md`）**：
+
+- **媒体与多模态**：媒体生成改由 eval 的 `media.*` 工具体系承载，`media.enabled` 替代旧开关；新增图像、语音、音频、视频和 3D 等 eval 流程与托管媒体任务接口。
+- **输入与 Providers**：增加视频 / 音频读取、转录及 StepFun / Step Plan 接入；RPC / 协作用户可见模型预设、上下文用量和 compaction 边界。
+- **会话与认证**：ACP 自动会话标题与 `session/set_title`；`auth-gateway serve --session-memory`、`compat.supportsObfuscationOptOut`。
+- **性能与修复**：模型选择器模糊搜索、Bash live view、子代理启动和非交互会话资源占用优化，以及大量会话、浏览器、工具和 compaction 修复。
+
+**本版汉化侧的工作**：
+
+- 完整对齐官方 v19.9.1，4 个冲突人工裁决；源码 parity audit 通过，候选提交 `33673ebadf5`。
+- 补齐 21 个运行时缺译键、3 条命令描述漂移，全量动态设置对账修复 13 条陈旧文案；最终探针 `missing-zh=0`，设置对账 `STALE=0 / MISSING=0`。
+- README 五张中文界面图全部换为 `v19.9.1-zh` 候选 exe 实拍（1360×856），README / README.zh-CN 的版本标注与拍摄方式同步更新。
+- 全量 translation payload 审计已复跑：修复未发送消息、角色循环、子代理停止和已购额度等 TUI 文案的翻译缝，并修正 CLI 额度文案的参数插值；官方差异与上一版翻译缝对账未发现新的未处理项。
+- native Release 构建通过（14m04s）；最新候选 exe `omp/19.9.1-zh`，SHA-256 `5cef263fa7776993492b412eebc6af9d185129fe0d8aa0b9a64098c24316e432`，`--smoke-test`、native load 和全局部署均通过。
+- 最终门禁 21/21 全绿；定向测试 196 pass / 0 fail。
+
 ## [v19.8.14-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.8.14-zh) — 2026-12-27
 
 本版把汉化基线从官方 19.8.2 抬到 **19.8.14**（19.8.3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 一并带上，仅 Z 变化）。
