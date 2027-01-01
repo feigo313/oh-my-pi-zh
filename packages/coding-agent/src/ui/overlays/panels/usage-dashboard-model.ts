@@ -442,7 +442,7 @@ export const COMPACT_COUNT = new Intl.NumberFormat("en-US", {
 export function activityTotals(calendar: Calendar): string {
 	const cost =
 		calendar.totalCost >= 1 ? `$${WHOLE_DOLLARS.format(calendar.totalCost)}` : `$${calendar.totalCost.toFixed(2)}`;
-	return `${cost} · ${COMPACT_COUNT.format(calendar.totalRequests)} requests`;
+	return `${cost} · ${COMPACT_COUNT.format(calendar.totalRequests)} ${t("ui.usageDashboard.requestsNoun", "requests")}`;
 }
 
 /** `$1,234`, `$84.20`, `$0`: cents below $100. */
@@ -473,8 +473,15 @@ export function resetLabel(nowMs: number, resetMs: number): { text: string; titl
 	const at = new Date(nowMs + resetMs);
 	const clock = `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
 	return {
-		text: `resets in ${formatDuration(resetMs)}`,
-		title: `Resets ${shortDate(at)} ${at.getFullYear()}, ${clock}`,
+		text: t("ui.usageDashboard.resetsIn", "{label} in {duration}", {
+			label: t("ui.usageDashboard.resetsWord", "resets"),
+			duration: formatDuration(resetMs),
+		}),
+		title: t("ui.usageDashboard.resetsFull", "Resets {date} {year}, {time}", {
+			date: shortDate(at),
+			year: at.getFullYear(),
+			time: clock,
+		}),
 	};
 }
 
@@ -574,7 +581,9 @@ export class UsageDashboardModel {
 	/** `not synced (busy)`: the shown history predates a failed sync. */
 	staleNote(): string {
 		const detail = activityErrorDetail(this.syncError ?? "");
-		return detail ? `not synced (${detail})` : "not synced";
+		return detail
+			? t("ui.usageDashboard.notSyncedDetail", "not synced ({detail})", { detail })
+			: t("ui.usageDashboard.notSynced", "not synced");
 	}
 
 	/** Newest report time (0 without reports). */

@@ -3855,7 +3855,7 @@ export class InputController {
 				}
 				// Image-only prompts keep the path as text, like other unattachable pastes.
 				sink.pasteText(path);
-				this.ctx.showStatus("Video paste is not supported in this prompt");
+				this.ctx.showStatus(t("ui.input.videoPasteUnsupported", "Video paste is not supported in this prompt"));
 				return;
 			}
 			const image = await loadImageInput({ path, cwd: this.ctx.sessionManager.getCwd(), autoResize: false });
@@ -3864,7 +3864,7 @@ export class InputController {
 				// locked transient screenshot file). Prefer the clipboard bytes.
 				if (await this.#tryPasteClipboardImage(sink, clipboard)) return;
 				sink.pasteText(path);
-				this.ctx.showStatus("Pasted path is not a supported image");
+				this.ctx.showStatus(t("ui.input.pastedPathUnsupported", "Pasted path is not a supported image"));
 				return;
 			}
 			await sink.attach(
@@ -4080,25 +4080,33 @@ export class InputController {
 	 * inline chip, so the pasted content is never lost.
 	 */
 	async presentLargePasteMenu(content: RichText, lineCount: number): Promise<void> {
-		const WRAPPED_BLOCK = "Attach as a wrapped block";
-		const LOCAL_FILE = "Attach as local file";
-		const INLINE = "Paste inline";
-		const EDITABLE_TEXT = "Insert as editable text";
+		const WRAPPED_BLOCK = t("ui.input.pasteWrappedBlock", "Attach as a wrapped block");
+		const LOCAL_FILE = t("ui.input.pasteAsLocalFile", "Attach as local file");
+		const INLINE = t("ui.input.pasteInline", "Paste inline");
+		const EDITABLE_TEXT = t("ui.input.insertAsEditableText", "Insert as editable text");
 
 		const options = [
 			{
 				label: WRAPPED_BLOCK,
-				description: "Wrap the text in <attachment> tags, collapsed to a chip",
+				description: t("ui.input.pasteWrappedBlockDesc", "Wrap the text in <attachment> tags, collapsed to a chip"),
 				icon: "code",
 			},
-			{ label: INLINE, description: "Collapse the text to an inline chip", icon: "tag" },
-			{ label: EDITABLE_TEXT, description: "Insert the raw text into the editor, uncollapsed", icon: "pen" },
+			{
+				label: INLINE,
+				description: t("ui.input.pasteInlineDesc", "Collapse the text to an inline chip"),
+				icon: "tag",
+			},
+			{
+				label: EDITABLE_TEXT,
+				description: t("ui.input.insertAsEditableTextDesc", "Insert the raw text into the editor, uncollapsed"),
+				icon: "pen",
+			},
 		];
 		if (typeof content === "string") {
 			// The menu opens on its first option, so leading with the file also makes it the default.
 			options.splice(this.#prefersPasteFile(lineCount) ? 0 : 1, 0, {
 				label: LOCAL_FILE,
-				description: "Save the text to a local://paste file",
+				description: t("ui.input.pasteAsLocalFileDesc", "Save the text to a local://paste file"),
 				icon: "file",
 			});
 		}
@@ -4106,10 +4114,12 @@ export class InputController {
 		let choice: string | undefined;
 		try {
 			choice = await this.ctx.showHookSelector(
-				`Pasted ${lineCount} lines`,
+				t("ui.input.pastedLines", "Pasted {count} lines", { count: lineCount }),
 				options,
 				{
-					helpText: `${actionKey("tui.select.cancel", this.ctx.keybindings)} to paste inline`,
+					helpText: t("ui.input.pasteInlineHelp", "{key} to paste inline", {
+						key: actionKey("tui.select.cancel", this.ctx.keybindings),
+					}),
 				},
 				{ kind: "user" },
 			);

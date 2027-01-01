@@ -32,6 +32,8 @@
 - native Release 构建通过（14m04s）；最新候选 exe `omp/19.9.1-zh`，SHA-256 `5cef263fa7776993492b412eebc6af9d185129fe0d8aa0b9a64098c24316e432`，`--smoke-test`、native load 和全局部署均通过。
 - 最终门禁 21/21 全绿；定向测试 196 pass / 0 fail。
 
+**Asset 重发（2027-01-01 republish）**：发布后零信任复核（三轮独立验证）发现 32 条 v19.9.1 用户可见英文串未达翻译缝（prompt-cache 悬停卡与 /session 行、btw 侧聊、/copy 选择器、用量面板、large-paste 菜单、/mcp 族、fleet/dock 按钮等）。修复轮落地：16 个源文件加翻译缝，`zh-ui.json` 1537 → 1667 键（`{plural}` / `{suffix}` 占位符 wart 清零 ×5、copySelector 与全局死键复活）。Release asset 以修复轮候选（自本提交干净重建树构建）替换，tag `v19.9.1-zh` 不变——**asset 构建提交与 tag 指向提交（`2170b031ae7`）不同，Release 正文已披露**；新 asset digest 以 Release 页为准。门禁 21/21 全绿；定向测试 592 pass / 3 fail（3 项经 stash 基线对照证实为 Windows 环境性既有）；中文运行时探针 52/52 + 5/5 形态全过。
+
 ## [v19.8.14-zh](https://github.com/feigo313/oh-my-pi-zh/releases/tag/v19.8.14-zh) — 2026-12-27
 
 本版把汉化基线从官方 19.8.2 抬到 **19.8.14**（19.8.3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 一并带上，仅 Z 变化）。

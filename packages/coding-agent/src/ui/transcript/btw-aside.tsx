@@ -16,6 +16,7 @@ import { installNativeStylesheet } from "@oh-my-pi/pi-tui/native/stylesheets";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import type { TspMenuEntry, TspSpan } from "@oh-my-pi/pi-wire";
 import { sanitizeDisplayText } from "../../extensibility/inventory/display-text";
+import { t } from "../../i18n";
 import { sanitizeErrorLine } from "../../modes/view-model/chrome/error-block";
 import type { BtwInjectState } from "../../modes/view-model/overlays/btw-inject";
 import type { BtwNoteAction, BtwNoteHost } from "../../modes/view-model/overlays/btw-note";
@@ -215,7 +216,7 @@ export function SideAnswerHead(
 					key="chev"
 					name="chev"
 					shrink={0}
-					title={`Fold${foldKey && `  ${foldKey}`}`}
+					title={`${t("ui.btwAside.fold", "Fold")}${foldKey && `  ${foldKey}`}`}
 					actions={{ click: props.toggle }}
 				/>
 			)}
@@ -226,7 +227,7 @@ export function SideAnswerHead(
 					{props.tools}
 				</row>
 			)}
-			{keyHint(props, "fold")}
+			{keyHint(props, t("ui.btwAside.fold", "fold"))}
 		</row>
 	);
 }
@@ -247,38 +248,48 @@ export function SideAnswerFolded(
 			role="omp.btw.aside.folded"
 			gap="sm"
 			align="center"
-			title={props.native ? `Show this ${props.name}${foldKey && `  ${foldKey}`}` : undefined}
+			title={
+				props.native
+					? `${t("ui.btwAside.showThis", "Show this {name}", { name: props.name })}${foldKey && `  ${foldKey}`}`
+					: undefined
+			}
 			actions={{ click: props.toggle, ...(menu ? { menu, hold: menu } : {}) }}
 		>
 			<text key="question" role="omp.btw.aside.question" lines={1} truncate="end" spans={spans} />
 			{props.native && <icon key="chev" name="chev-r" shrink={0} />}
 			{props.running && <spinner key="spinner" />}
 			{props.status && <text key="note" role="omp.btw.aside.note" shrink={0} spans={[props.status]} />}
-			{keyHint(props, "expand")}
+			{keyHint(props, t("ui.btwAside.expand", "expand"))}
 		</row>
 	);
 }
 
-const HAND_BACK_NOTE: Readonly<Record<BtwAsideHandBack, string>> = {
-	agent: "Sent to the agent as you wrote it",
-	editor: "Back in the editor",
-};
+/**
+ * Status notes build their spans at render time (not module load): the language seam resolves per draw,
+ * so a language switch re-renders these lines instead of freezing the load-time language.
+ */
+function handBackNote(handBack: BtwAsideHandBack): string {
+	return handBack === "agent"
+		? t("ui.btwAside.handBackAgent", "Sent to the agent as you wrote it")
+		: t("ui.btwAside.handBackEditor", "Back in the editor");
+}
 
-const DELIVERY_NOTE: Readonly<Record<BtwAsideDelivery, TspSpan>> = {
-	sending: { s: "dim", t: "Passing to the agent…" },
-	sent: { s: "success", t: "Passed to the agent" },
-	failed: { s: "warning", t: "Not passed to the agent" },
-};
+function deliveryNote(delivery: BtwAsideDelivery): TspSpan {
+	if (delivery === "sending") return { s: "dim", t: t("ui.btwAside.passingToAgent", "Passing to the agent…") };
+	if (delivery === "sent") return { s: "success", t: t("ui.btwAside.passedToAgent", "Passed to the agent") };
+	return { s: "warning", t: t("ui.btwAside.notPassedToAgent", "Not passed to the agent") };
+}
 
-const STAGING_NOTE: TspSpan = { s: "dim", t: "Enter again to steer" };
+const stagingNote = (): TspSpan => ({ s: "dim", t: t("ui.btwAside.stagingSteer", "Enter again to steer") });
 
-const FAILED: TspSpan = { s: "error", t: "Failed" };
+const failedNote = (): TspSpan => ({ s: "error", t: t("ui.btwAside.failed", "Failed") });
 
-const TURN_STATUS: Partial<Record<BtwHistoryTurn["status"], TspSpan>> = {
-	error: FAILED,
-	interrupted: { s: "warning", t: "Interrupted" },
-	cancelled: { s: "warning", t: "Cancelled" },
-};
+function turnStatusNote(status: BtwHistoryTurn["status"]): TspSpan | undefined {
+	if (status === "error") return failedNote();
+	if (status === "interrupted") return { s: "warning", t: t("ui.btwAside.interrupted", "Interrupted") };
+	if (status === "cancelled") return { s: "warning", t: t("ui.btwAside.cancelled", "Cancelled") };
+	return undefined;
+}
 
 const NOTE_ACTIONS: Readonly<Record<BtwNoteAction, true>> = {
 	"btw-focus": true,
@@ -307,7 +318,11 @@ export function BtwToMain(props: {
 	const text = typeof content === "string" ? content : content.map(part => part.text ?? "").join("");
 	return (
 		<col role="omp.btw.aside" tone="success" gap="sm">
-			<text key="head" role="omp.btw.aside.question" spans={[{ s: "accent", t: "btw → main" }]} />
+			<text
+				key="head"
+				role="omp.btw.aside.question"
+				spans={[{ s: "accent", t: t("ui.btwAside.toMain", "btw → main") }]}
+			/>
 			<md key="body" role="omp.btw.aside.answer" {...sideMarkdown(text, props.obfuscator)} />
 		</col>
 	);
@@ -355,10 +370,10 @@ function autoSteerParts(
 
 function metaStatusSpan(meta: SideTurnMeta | undefined, turn: BtwHistoryTurn): TspSpan | undefined {
 	if (!meta) return undefined;
-	if (meta.staging) return STAGING_NOTE;
-	if (meta.handBack) return { s: "dim", t: HAND_BACK_NOTE[meta.handBack] };
+	if (meta.staging) return stagingNote();
+	if (meta.handBack) return { s: "dim", t: handBackNote(meta.handBack) };
 	if (meta.delivery && (resolveBtwInject(turn.answer, turn.question) !== undefined || meta.delivery === "failed")) {
-		return DELIVERY_NOTE[meta.delivery];
+		return deliveryNote(meta.delivery);
 	}
 	return undefined;
 }
@@ -423,22 +438,25 @@ function AutoSteerTurnBody(props: {
 		);
 	}
 	if (meta?.delivery === "failed" && !meta.handBack && props.retryAction) {
+		const retryLabel = t("ui.btwAside.retrySteer", "Retry steer");
 		const spans: TspSpan[] = [
-			{ s: "customMessageLabel", t: "Retry steer" },
+			{ s: "customMessageLabel", t: retryLabel },
 			...(props.retryKey ? [{ s: "dim", t: `  ${props.retryKey}` } as TspSpan] : []),
 		];
 		out.push(
 			<text
 				key="retry"
 				role="omp.btw.inject.action"
-				title={`Retry steer${props.retryKey ? `  ${props.retryKey}` : ""}`}
+				title={`${retryLabel}${props.retryKey ? `  ${props.retryKey}` : ""}`}
 				actions={{ click: props.retryAction }}
 				spans={spans}
 			/>,
 		);
 	}
 	if (turn.status === "error") {
-		out.push(<SideAnswerError text={turn.error ? sanitizeErrorLine(turn.error) : "Failed"} />);
+		out.push(
+			<SideAnswerError text={turn.error ? sanitizeErrorLine(turn.error) : t("ui.btwAside.failed", "Failed")} />,
+		);
 	}
 	return out;
 }
@@ -473,9 +491,13 @@ function AskFirstTurnBody(props: {
 		);
 	}
 	if (turn.status === "error") {
-		out.push(<SideAnswerError text={turn.error ? sanitizeErrorLine(turn.error) : "Failed"} />);
+		out.push(
+			<SideAnswerError text={turn.error ? sanitizeErrorLine(turn.error) : t("ui.btwAside.failed", "Failed")} />,
+		);
 	} else if (!hasAnswer && !running) {
-		out.push(<text role="omp.btw.pending" spans={[{ s: "dim", t: "No answer text." }]} />);
+		out.push(
+			<text role="omp.btw.pending" spans={[{ s: "dim", t: t("ui.btwAside.noAnswerText", "No answer text.") }]} />,
+		);
 	}
 	return out;
 }
@@ -526,7 +548,7 @@ export function BtwCard(props: BtwCardProps): JSXNode {
 					const headQuestion = (first === 0 ? record.title : undefined) ?? btwQuestionText(turns[first]!);
 					const sentSteer = latestSentSteerOf(record, metaMap);
 					const canInject = props.host.canInject?.(record) ?? false;
-					const latestStatus = TURN_STATUS[latest.status];
+					const latestStatus = turnStatusNote(latest.status);
 					const latestMetaNote = metaStatusSpan(latestMeta, latest);
 					const firstMetaNote = metaStatusSpan(firstMeta, turns[first]!);
 					const sameAsHead =
@@ -540,10 +562,16 @@ export function BtwCard(props: BtwCardProps): JSXNode {
 							? undefined
 							: (latestMetaNote ??
 								(sentSteer !== undefined && sameAsHead
-									? { s: "success", t: props.name === "aside" ? "Passed to the agent" : "Sent to main" }
+									? {
+											s: "success",
+											t:
+												props.name === "aside"
+													? t("ui.btwAside.passedToAgent", "Passed to the agent")
+													: t("ui.btwAside.sentToMain", "Sent to main"),
+										}
 									: undefined) ??
 								latestStatus ??
-								(canInject ? { s: "accent", t: "Steer ready" } : undefined));
+								(canInject ? { s: "accent", t: t("ui.btwAside.steerReady", "Steer ready") } : undefined));
 					const line: SideAnswerLineProps = {
 						name: props.name,
 						question: headQuestion,
@@ -565,7 +593,7 @@ export function BtwCard(props: BtwCardProps): JSXNode {
 					);
 					const headStatus =
 						latestIndex === first
-							? (firstMetaNote ?? (latestStatus === FAILED ? undefined : latestStatus))
+							? (firstMetaNote ?? (latest.status === "error" ? undefined : latestStatus))
 							: firstMetaNote;
 					return {
 						line,
@@ -578,9 +606,11 @@ export function BtwCard(props: BtwCardProps): JSXNode {
 							!active &&
 								!line.running &&
 								(props.host.canFollowUp?.() ?? true) &&
-								tool("reply", "corner-down-right", "Follow up in this thread"),
-							props.host.canSteer(record) && tool("steer", "send", "Steer with this"),
-							getBtwCopyText(record, first) !== undefined && tool("copy", "copy", "Copy answer"),
+								tool("reply", "corner-down-right", t("ui.btwAside.followUp", "Follow up in this thread")),
+							props.host.canSteer(record) &&
+								tool("steer", "send", t("ui.btwAside.steerWith", "Steer with this")),
+							getBtwCopyText(record, first) !== undefined &&
+								tool("copy", "copy", t("ui.btwAside.copyAnswer", "Copy answer")),
 						],
 						body: folded
 							? undefined
@@ -642,7 +672,15 @@ export function BtwCard(props: BtwCardProps): JSXNode {
 										<text
 											key="active"
 											role="omp.btw.aside.note"
-											spans={[{ s: "dim", t: "Your next message goes to this side chat" }]}
+											spans={[
+												{
+													s: "dim",
+													t: t(
+														"ui.btwAside.nextMessageSideChat",
+														"Your next message goes to this side chat",
+													),
+												},
+											]}
 										/>
 									),
 								],

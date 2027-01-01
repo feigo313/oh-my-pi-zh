@@ -24,6 +24,7 @@ import type { TspPickerAction, TspPickerItem } from "@oh-my-pi/pi-wire";
 import { sanitizeDisplaySingleLine } from "../../../extensibility/inventory/display-text";
 import { cancelKbd } from "../../keys/hints";
 import { previewLine, TRUNCATE_LENGTHS } from "../../../utils/render-utils";
+import { t } from "../../../i18n";
 import type { CopyBlock, CopyPickSource } from "../../../modes/view-model/overlays/copy-selector";
 import { commandFromToolCall } from "../../../modes/view-model/overlays/copy-targets";
 import type { JobResultData } from "../../../session/transcript/tool-execution";
@@ -321,7 +322,10 @@ function blockCaption(block: CopyBlock): string {
 	if (block.href || block.kind === "quote") return block.label;
 	const lines = block.content.split("\n").length;
 	const kind = block.kind === "code" ? (block.language ?? "code") : block.label;
-	return `${kind} · ${lines} line${lines === 1 ? "" : "s"}`;
+	return `${kind} · ${t("ui.copySelector.lineCount", "{count} line{suffix}", {
+		count: lines,
+		suffix: lines === 1 ? "" : "s",
+	})}`;
 }
 
 function blockItemId(target: Target, index: number): string {
@@ -448,7 +452,7 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 	const target = (): Target | undefined => (matches().includes(selected()) ? targets()[selected()] : undefined);
 	const views = new TurnViews(props.jobResults);
 	const messagesOf = (t: Target): AgentMessage[] => t.entries.flatMap(entry => transcriptEntryMessage(entry) ?? []);
-	const action = props.actionLabel ?? "copy";
+	const action = props.actionLabel ?? t("ui.copySelector.copy", "copy");
 
 	const loadEarlier = (): void => {
 		if (!truncated()) return;
@@ -660,17 +664,20 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 		const at = blockAt();
 		const focused = at === undefined ? undefined : blocks[at];
 		const out = [pickerAction("pick", `${action[0]!.toUpperCase()}${action.slice(1)}`, "enter", { primary: true })];
-		if (at === undefined && blocks.length > 0) out.push(pickerAction("blocks", "Blocks", "tab"));
-		if (focused?.href && props.onOpen) out.push(pickerAction("open-link", "Open link", "o"));
+		if (at === undefined && blocks.length > 0)
+			out.push(pickerAction("blocks", t("ui.copySelector.blocks", "Blocks"), "tab"));
+		if (focused?.href && props.onOpen)
+			out.push(pickerAction("open-link", t("ui.copySelector.openLink", "Open link"), "o"));
 		// While the filter field is up, letters are its text: no action may claim one as its key.
 		if (at === undefined && !filter()) {
-			out.push(pickerAction("filter", "Filter", "f"));
-			if (truncated()) out.push(pickerAction("earlier", "Earlier turns", "a"));
+			out.push(pickerAction("filter", t("ui.copySelector.filter", "Filter"), "f"));
+			if (truncated())
+				out.push(pickerAction("earlier", t("ui.copySelector.earlierTurnsShort", "Earlier turns"), "a"));
 		}
 		out.push(
 			at !== undefined
-				? pickerAction("back", "Back", ["left", ...cancelKbd()], { end: true })
-				: closeAction(filter() ? "Show all" : undefined),
+				? pickerAction("back", t("ui.back", "Back"), ["left", ...cancelKbd()], { end: true })
+				: closeAction(filter() ? t("ui.copySelector.showAll", "Show all") : undefined),
 		);
 		return out;
 	};
@@ -689,7 +696,15 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 		const out: JSXNode[] = [];
 		const whole = targetCopy(current, blocks);
 		if (whole.content.trim())
-			out.push(previewSection("whole", "Whole message", turnPreview(current, whole.content), false, onAction));
+			out.push(
+				previewSection(
+					"whole",
+					t("ui.copySelector.wholeMessage", "Whole message"),
+					turnPreview(current, whole.content),
+					false,
+					onAction,
+				),
+			);
 		blocks.forEach((block, index) => out.push(blockSection(block, index)));
 		return out;
 	};
@@ -713,7 +728,10 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 				};
 			}),
 			filter: line,
-			empty: line && shown.length === 0 ? `No turns match "${line.text.trim()}"` : undefined,
+			empty:
+				line && shown.length === 0
+					? t("ui.copySelector.noTurnsMatch", 'No turns match "{query}"', { query: line.text.trim() })
+					: undefined,
 			descended:
 				at === undefined || !current
 					? undefined
@@ -722,7 +740,10 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 							blocks: blocks.map((block, index) => {
 								const lines = block.content.split("\n");
 								return {
-									caption: `${block.label} · ${lines.length} line${lines.length === 1 ? "" : "s"}`,
+									caption: `${block.label} · ${t("ui.copySelector.lineCount", "{count} line{suffix}", {
+										count: lines.length,
+										suffix: lines.length === 1 ? "" : "s",
+									})}`,
 									body: views.nodes(`${current.turnId}/b${index}`, () => terminalBlockBody(block)),
 									focused: index === at,
 									link: block.href !== undefined,
@@ -735,7 +756,7 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 					: shown.length > 0
 						? `${shown.indexOf(selected()) + 1}/${shown.length}`
 						: line
-							? "no matches"
+							? t("ui.copySelector.noMatches", "no matches")
 							: "",
 			action,
 			opens: props.onOpen !== undefined,
@@ -746,16 +767,18 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 
 	return (
 		<picker
-			title={props.title ?? "Copy"}
-			subtitle={props.title ? undefined : "Pick what to put on the clipboard"}
+			title={props.title ?? t("ui.copySelector.copy", "Copy")}
+			subtitle={props.title ? undefined : t("ui.copySelector.pickHint", "Pick what to put on the clipboard")}
 			icon="clipboard"
-			noun={() => (blockAt() === undefined ? "turns" : "blocks")}
+			noun={() =>
+				blockAt() === undefined ? t("ui.copySelector.turns", "turns") : t("ui.copySelector.blocks", "blocks")
+			}
 			size="lg"
 			layout={() => (blockAt() === undefined ? "timeline" : "rows")}
 			preview="side"
 			query={() => (blockAt() === undefined ? (filter()?.text ?? null) : null)}
 			cursor={() => (blockAt() === undefined ? filter()?.cursor : undefined)}
-			placeholder="words…"
+			placeholder={t("ui.copySelector.words", "words…")}
 			columns={[{ id: "at", format: "dim", priority: 1 }]}
 			items={items}
 			selected={() => {
@@ -767,7 +790,11 @@ export function CopySelector(props: CopySelectorProps): JSXNode {
 				const current = target();
 				return blockAt() !== undefined && current ? blocksOf(current).length : targets().length;
 			}}
-			empty={() => (filter() ? `No turns match "${filter()!.text.trim()}"` : "Nothing to copy")}
+			empty={() =>
+				filter()
+					? t("ui.copySelector.noTurnsMatch", 'No turns match "{query}"', { query: filter()!.text.trim() })
+					: t("ui.copySelector.nothingToCopy", "Nothing to copy")
+			}
 			focus="list"
 			actions={actions}
 			term={term}

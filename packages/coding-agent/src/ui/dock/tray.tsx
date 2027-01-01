@@ -28,6 +28,7 @@
  */
 import { actionRef, For, type JSXNode, signal, untrack } from "@oh-my-pi/pi-tui";
 import type { TspSpan, TspTrayMain, TspTrayStatus } from "@oh-my-pi/pi-wire";
+import { t } from "../../i18n";
 import "../styles/dock";
 import { kbdKeys } from "@oh-my-pi/pi-tui/theme/keys";
 import type { TapeView } from "./tape";
@@ -216,15 +217,20 @@ export function cardActs(item: TrayItem): readonly TrayAct[] {
 	const thread = (text: string): TrayAct => ({ key: "thread", text, act: `tray.thread=${ref}` });
 	if (item.item === "done") return [];
 	const under: TrayAct[] = [
-		{ key: "steer", text: "Steer", act: `agent.steer=${ref}`, menu: true },
-		...(item.runsElsewhere ? [] : [{ key: "stop", text: "Stop turn", act: `tray.stop=${ref}`, menu: true }]),
-		{ key: "kill", text: "Kill", act: `tray.kill=${ref}`, tone: "error", menu: true },
+		{ key: "steer", text: t("ui.dock.steer", "Steer"), act: `agent.steer=${ref}`, menu: true },
+		...(item.runsElsewhere
+			? []
+			: [{ key: "stop", text: t("ui.dock.stopTurn", "Stop turn"), act: `tray.stop=${ref}`, menu: true }]),
+		{ key: "kill", text: t("ui.dock.kill", "Kill"), act: `tray.kill=${ref}`, tone: "error", menu: true },
 	];
 	switch (item.status) {
 		case "failed":
-			return [{ key: "retry", text: "Retry", act: `tray.retry=${ref}`, tone: "primary" }, thread("Log")];
+			return [
+				{ key: "retry", text: t("ui.dock.retry", "Retry"), act: `tray.retry=${ref}`, tone: "primary" },
+				thread(t("ui.dock.log", "Log")),
+			];
 		case "done":
-			return [thread("Result")];
+			return [thread(t("ui.dock.result", "Result"))];
 		case "queued":
 		case "running":
 			return under;
@@ -444,21 +450,35 @@ function Button(props: {
 
 /** The closer look's actions: Open, Stop turn while live (Kill for an agent that runs elsewhere) or Dismiss once settled, then close. */
 function peekButtons(item: TrayItem): JSXNode[] {
-	const close = <Button nodeKey="close" text="" act="tray.peek=" icon="x" label="Close" />;
+	const close = <Button nodeKey="close" text="" act="tray.peek=" icon="x" label={t("ui.dock.close", "Close")} />;
 	if (item.item === "done") return [close];
 	const buttons: JSXNode[] = [];
 	if (item.openable)
-		buttons.push(<Button nodeKey="open" text="Open" act={`tray.open=${item.ref}`} keys={kbdKeys("enter")} />);
+		buttons.push(
+			<Button
+				nodeKey="open"
+				text={t("ui.dock.open", "Open")}
+				act={`tray.open=${item.ref}`}
+				keys={kbdKeys("enter")}
+			/>,
+		);
 	if (isActive(item.status)) {
 		buttons.push(
 			item.runsElsewhere ? (
-				<Button nodeKey="kill" text="Kill" act={`tray.kill=${item.ref}`} tone="error" />
+				<Button nodeKey="kill" text={t("ui.dock.kill", "Kill")} act={`tray.kill=${item.ref}`} tone="error" />
 			) : (
-				<Button nodeKey="stop" text="Stop turn" act={`tray.stop=${item.ref}`} tone="error" />
+				<Button
+					nodeKey="stop"
+					text={t("ui.dock.stopTurn", "Stop turn")}
+					act={`tray.stop=${item.ref}`}
+					tone="error"
+				/>
 			),
 		);
 	} else {
-		buttons.push(<Button nodeKey="dismiss" text="Dismiss" act={`tray.dismiss=${item.ref}`} />);
+		buttons.push(
+			<Button nodeKey="dismiss" text={t("ui.dock.dismiss", "Dismiss")} act={`tray.dismiss=${item.ref}`} />,
+		);
 	}
 	buttons.push(close);
 	return buttons;

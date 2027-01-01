@@ -14,6 +14,7 @@ import type { Block, PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { definePickerLook, type PickerTerm, sheetHit } from "@oh-my-pi/pi-tui/term/painters/picker";
 import { defineRoleWidget } from "@oh-my-pi/pi-tui/term/widgets";
 import { truncate, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
+import { t } from "../../../i18n";
 import { expandKeyLabel, keyLabel } from "../../keys/hints";
 import { termOf } from "../panels/common";
 import { filterFooter } from "./common";
@@ -76,7 +77,7 @@ function blockItems(
 ): LaneItem[] {
 	const theme = cx.theme;
 	const items = blocks.map((block, index): LaneItem => {
-		const actions = `  ${theme.style("accent", `⧉ ${term.action}`)}${block.link && term.opens ? `  ${theme.style("accent", "↗ open")}` : ""}`;
+		const actions = `  ${theme.style("accent", `⧉ ${term.action}`)}${block.link && term.opens ? `  ${theme.style("accent", `↗ ${t("ui.action.open", "open")}`)}` : ""}`;
 		const caption = truncate(`${index + 1}/${blocks.length} · ${block.caption}`, width - 4 - visibleWidth(actions));
 		return {
 			lead: ["", `${theme.style(block.focused ? "success" : "dim", caption)}${actions}`],
@@ -104,7 +105,11 @@ function paintCopy(node: UiNode, cx: PaintContext): Block {
 						outlined: turn.outlined,
 						label:
 							turn.outlined && turn.count > 0
-								? ` ${turn.count} block${turn.count === 1 ? "" : "s"} ${blocksKey} `
+								? ` ${t("ui.copySelector.blockCountRight", "{count} block{suffix} {key}", {
+										count: turn.count,
+										suffix: turn.count === 1 ? "" : "s",
+										key: blocksKey,
+									})} `
 								: undefined,
 					},
 				],
@@ -113,26 +118,28 @@ function paintCopy(node: UiNode, cx: PaintContext): Block {
 	const hints = descended
 		? [
 				term.counter,
-				"↑/↓ block",
-				"←/⎋ back",
+				`↑/↓ ${t("ui.copySelector.block", "block")}`,
+				`←/⎋ ${t("ui.back", "back")}`,
 				`⏎ ${term.action}`,
-				focused?.link && term.opens ? "o open" : "",
-				"click ⧉/↗",
+				focused?.link && term.opens ? `o ${t("ui.action.open", "open")}` : "",
+				t("ui.copySelector.clickGlyphs", "click ⧉/↗"),
 			]
 		: [
 				term.counter,
-				"↑/↓ step",
-				"←/→ user turns",
-				term.turns.some(turn => turn.outlined && turn.count > 0) ? `${blocksKey} blocks` : "",
-				term.filter ? "" : "f filter",
+				`↑/↓ ${t("ui.copySelector.step", "step")}`,
+				`←/→ ${t("ui.copySelector.userTurns", "user turns")}`,
+				term.turns.some(turn => turn.outlined && turn.count > 0)
+					? `${blocksKey} ${t("ui.copySelector.blocks", "blocks")}`
+					: "",
+				term.filter ? "" : `f ${t("ui.copySelector.filter", "filter")}`,
 				`⏎ ${term.action}`,
-				term.truncated && !term.filter ? "a earlier turns" : "",
-				term.filter ? "" : `${expandKeyLabel(theme)} expand`,
-				term.filter ? "⎋ show all" : "⎋ close",
+				term.truncated && !term.filter ? `a ${t("ui.copySelector.earlierTurnsHint", "earlier turns")}` : "",
+				term.filter ? "" : `${expandKeyLabel(theme)} ${t("ui.copySelector.expand", "expand")}`,
+				term.filter ? `⎋ ${t("ui.copySelector.showAll", "show all")}` : `⎋ ${t("ui.close", "close")}`,
 			];
 	const head = term.heading
 		? ` ${theme.style("strong", term.heading)}`
-		: ` ⧉ ${theme.style("strong", "Copy")} · ${theme.style("dim", "pick what to put on the clipboard")}`;
+		: ` ⧉ ${theme.style("strong", t("ui.copySelector.copy", "Copy"))} · ${theme.style("dim", t("ui.copySelector.pickHintTail", "pick what to put on the clipboard"))}`;
 	const screen = transcriptScreen(node, cx, {
 		head,
 		body:

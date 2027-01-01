@@ -12,6 +12,7 @@
  */
 import type { JSXNode } from "@oh-my-pi/pi-tui";
 import { formatDuration } from "@oh-my-pi/pi-utils";
+import { t } from "../../i18n";
 import { formatCost } from "../../modes/view-model/overlays/agent-hub-renderer";
 import { TRAY_GLYPHS } from "../dock/tray";
 import type { AgentThread, FleetSentDetails, Receipt } from "./types";
@@ -48,10 +49,10 @@ export function FleetButtons(props: { readonly buttons: readonly FleetButton[]; 
 /** Agent `id`'s thread actions: View (its own chat), Stop turn while it has one to stop, Kill, Fold (Esc). */
 export function agentThreadButtons(id: string, stoppable: boolean): FleetButton[] {
 	return [
-		{ key: "view", text: "View", act: `tray.open=${id}`, variant: "primary" },
-		...(stoppable ? [{ key: "stop", text: "Stop turn", act: `tray.stop=${id}` }] : []),
-		{ key: "kill", text: "Kill", act: `tray.kill=${id}` },
-		{ key: "fold", text: "Fold", act: `agent.fold=${id}`, variant: "quiet", keys: ["escape"] },
+		{ key: "view", text: t("ui.fleet.view", "View"), act: `tray.open=${id}`, variant: "primary" },
+		...(stoppable ? [{ key: "stop", text: t("ui.fleet.stopTurn", "Stop turn"), act: `tray.stop=${id}` }] : []),
+		{ key: "kill", text: t("ui.fleet.kill", "Kill"), act: `tray.kill=${id}` },
+		{ key: "fold", text: t("ui.fleet.fold", "Fold"), act: `agent.fold=${id}`, variant: "quiet", keys: ["escape"] },
 	];
 }
 
@@ -85,17 +86,19 @@ export function AgentThreadNodes(props: { readonly id: string; readonly thread: 
 export function jobThreadButtons(id: string, live: boolean): FleetButton[] {
 	return [
 		live
-			? { key: "stop", text: "Cancel", act: `tray.stop=${id}` }
-			: { key: "retry", text: "Re-run", act: `tray.retry=${id}`, variant: "primary" },
-		{ key: "fold", text: "Fold", act: `agent.fold=${id}`, variant: "quiet", keys: ["escape"] },
+			? { key: "stop", text: t("ui.fleet.cancel", "Cancel"), act: `tray.stop=${id}` }
+			: { key: "retry", text: t("ui.fleet.rerun", "Re-run"), act: `tray.retry=${id}`, variant: "primary" },
+		{ key: "fold", text: t("ui.fleet.fold", "Fold"), act: `agent.fold=${id}`, variant: "quiet", keys: ["escape"] },
 	];
 }
 
-const RECEIPT_VERBS: Readonly<Record<Receipt["status"], string>> = {
-	done: "finished",
-	failed: "failed",
-	stopped: "stopped",
-};
+function receiptVerb(status: Receipt["status"]): string {
+	return status === "done"
+		? t("ui.fleet.receiptFinished", "finished")
+		: status === "failed"
+			? t("ui.fleet.receiptFailed", "failed")
+			: t("ui.fleet.receiptStopped", "stopped");
+}
 
 /** Longest line a receipt carries; the host ellipsizes it to its width anyway. */
 const RECEIPT_LINE_MAX = 240;
@@ -111,7 +114,7 @@ export function receiptMeta(details: Receipt): string {
 	const parts: string[] = [];
 	if (details.added || details.removed) parts.push(`+${details.added ?? 0} −${details.removed ?? 0}`);
 	if (details.durationMs !== undefined && details.durationMs > 0) parts.push(formatDuration(details.durationMs));
-	if (details.exitCode) parts.push(`exit ${details.exitCode}`);
+	if (details.exitCode) parts.push(t("ui.wait.exitCode", "exit {code}", { code: details.exitCode }));
 	if (details.cost !== undefined && details.cost > 0) parts.push(formatCost(details.cost));
 	return parts.join(" · ");
 }
@@ -119,7 +122,7 @@ export function receiptMeta(details: Receipt): string {
 /** The receipt's one-line text: what the terminal and a copy read. */
 export function receiptText(details: Receipt): string {
 	const meta = receiptMeta(details);
-	const head = `${TRAY_GLYPHS[details.status]} ${details.name} ${RECEIPT_VERBS[details.status]}${meta ? ` · ${meta}` : ""}`;
+	const head = `${TRAY_GLYPHS[details.status]} ${details.name} ${receiptVerb(details.status)}${meta ? ` · ${meta}` : ""}`;
 	return details.summary ? `${head}\n${details.summary}` : head;
 }
 
@@ -132,10 +135,10 @@ export function FleetReceipt(props: { readonly details: Receipt }): JSXNode {
 	const meta = receiptMeta(details);
 	const job = details.kind === "job";
 	const buttons: FleetButton[] = [
-		{ key: "show", text: "Show", act: `${job ? "tray.thread" : "tray.open"}=${details.ref}` },
+		{ key: "show", text: t("ui.fleet.show", "Show"), act: `${job ? "tray.thread" : "tray.open"}=${details.ref}` },
 	];
 	if (details.status === "failed") {
-		const text = job ? "Re-run" : "Retry";
+		const text = job ? t("ui.fleet.rerun", "Re-run") : t("ui.fleet.retry", "Retry");
 		buttons.push({ key: "retry", text, act: `tray.retry=${details.ref}`, variant: "primary" });
 	}
 	return (
@@ -149,7 +152,7 @@ export function FleetReceipt(props: { readonly details: Receipt }): JSXNode {
 			<row key="head" role="omp.fleet.receipt.head" gap="xs" align="baseline">
 				<text key="glyph" role="omp.fleet.receipt.glyph" text={TRAY_GLYPHS[details.status]} wrap="none" />
 				<text key="name" role="omp.fleet.receipt.name" text={details.name} wrap="none" />
-				<text key="verb" role="omp.fleet.receipt.verb" text={RECEIPT_VERBS[details.status]} wrap="none" />
+				<text key="verb" role="omp.fleet.receipt.verb" text={receiptVerb(details.status)} wrap="none" />
 				{meta !== "" && (
 					<text key="meta" role="omp.fleet.receipt.meta" spans={[{ s: "dim", t: meta }]} wrap="none" />
 				)}

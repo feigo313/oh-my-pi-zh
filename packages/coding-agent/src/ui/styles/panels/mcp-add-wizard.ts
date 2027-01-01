@@ -47,7 +47,9 @@ function stepParts(model: MCPAddWizardModel, theme: Theme, width: number): strin
 			if (view.error) field.push(...wrap(theme.fg("error", `✗ ${displayText(view.error)}`), width), "");
 			const keys =
 				view.escape === undefined
-					? `[Press ${bindingGlyph("tui.input.submit", "enter")} to skip or continue]`
+					? t("ui.mcpAddWizard.pressSkipOrContinue", "[Press {key} to skip or continue]", {
+							key: bindingGlyph("tui.input.submit", "enter"),
+						})
 					: t("ui.mcpAddWizard.continueBack", "[{submit} to continue, {cancel} to {escape}]", {
 							submit: bindingGlyph("tui.input.submit", "enter"),
 							cancel: cancel,

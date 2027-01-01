@@ -146,7 +146,7 @@ function paramsOf(request: SpotlightRequestParams): Param[] {
 		{ name: "probe", values: [request.probe], style: "mono" },
 		{
 			name: "model",
-			values: [request.model, t("ui.modelHub.footerThinkingHint", "{t} thinking", { t: request.thinking })],
+			values: [request.model, t("ui.spotlight.thinking", "{level} thinking", { level: request.thinking })],
 		},
 	];
 	return all.filter(param => param.values.some(value => sanitizeText(value).trim() !== ""));

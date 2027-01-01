@@ -591,12 +591,15 @@ export class MCPCommandController {
 				// Connection may complete after initial reload; rebind runtime MCP tools now.
 				try {
 					await this.#ctx.session.refreshMCPTools(manager.getTools());
-					status.set({ s: "success", t: `${sym("status.enabled")} Connected to "${safeName}"` });
+					status.set({
+						s: "success",
+						t: `${sym("status.enabled")} ${t("ui.mcp.connectedTo", 'Connected to "{name}"', { name: safeName })}`,
+					});
 				} catch (error) {
 					const safeError = sanitizeMcpStatusText(errorMessage(error), TRUNCATE_LENGTHS.CONTENT);
 					status.set({
 						s: "error",
-						t: `${sym("status.error")} Connected to "${safeName}", but failed to refresh tools: ${safeError}`,
+						t: `${sym("status.error")} ${t("ui.mcp.connectedToRefreshFailed", 'Connected to "{name}", but failed to refresh tools: {error}', { name: safeName, error: safeError })}`,
 					});
 					throw error;
 				}

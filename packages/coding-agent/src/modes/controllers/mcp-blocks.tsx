@@ -66,7 +66,10 @@ export function mcpConnectingBlock(safeName: string, status: Accessor<TspSpan | 
 		const done = status();
 		if (done !== undefined) return done;
 		const frames = currentTheme().symbols.spinnerFrames;
-		return { t: `${frames[frame() % frames.length] ?? "|"} Connecting to "${safeName}"...`, s: "muted" };
+		return {
+			t: `${frames[frame() % frames.length] ?? "|"} ${t("ui.mcp.connectingToName", 'Connecting to "{name}"...', { name: safeName })}`,
+			s: "muted",
+		};
 	};
 	return (
 		<col>

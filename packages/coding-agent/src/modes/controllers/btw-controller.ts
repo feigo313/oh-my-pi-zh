@@ -4,6 +4,7 @@ import { jsx, type JSXNode, type KeyEvent, type PasteEvent, type Signal, signal,
 import type { RichTextPart, TspMenuEntry } from "@oh-my-pi/pi-wire";
 import { logger, Snowflake, toError, withTimeout } from "@oh-my-pi/pi-utils";
 import { canonicalKeyId } from "../../config/keybindings/key-id";
+import { t } from "../../i18n";
 import {
 	type AgentViewSession,
 	type AgentViewSessionManager,
@@ -386,28 +387,31 @@ export class BtwController {
 	}
 
 	#branchUnavailableReason(recordId?: string): string | undefined {
-		if (this.#branchInFlight) return "a branch is already in progress";
+		if (this.#branchInFlight) return t("ui.btw.branchReason.branchInProgress", "a branch is already in progress");
 		if ([...this.#injects.values(), ...this.#steers.values()].includes("sending"))
-			return "a /btw prompt is still sending";
-		if (this.#transitionCount > 0) return "a session operation is in progress";
+			return t("ui.btw.branchReason.promptSending", "a /btw prompt is still sending");
+		if (this.#transitionCount > 0)
+			return t("ui.btw.branchReason.sessionOperation", "a session operation is in progress");
 		const request = recordId ? this.#requestFor(recordId) : this.#activeBtwRequest;
 		const shown =
 			this.#visible ||
 			this.#historyOverlay !== undefined ||
 			(request !== undefined && this.#cards.has(request.record.id));
-		if (!shown || !request || !isCopyableRecord(request.record)) return "the answer is not ready";
+		if (!shown || !request || !isCopyableRecord(request.record))
+			return t("ui.btw.branchReason.answerNotReady", "the answer is not ready");
 		if (request.session !== this.ctx.session || this.ctx.focusedAgentId)
-			return "only main-session answers can be branched";
+			return t("ui.btw.branchReason.onlyMainSession", "only main-session answers can be branched");
 		// Inline branch promotion carries one pair; do not drop earlier side turns.
-		if (request.history?.length) return "multi-turn side conversations remain in BTW history";
-		if (!request.completed) return "the answer is unavailable";
-		if (!request.leafId) return "the session has no branch point";
+		if (request.history?.length)
+			return t("ui.btw.branchReason.multiTurnRemain", "multi-turn side conversations remain in BTW history");
+		if (!request.completed) return t("ui.btw.branchReason.answerUnavailable", "the answer is unavailable");
+		if (!request.leafId) return t("ui.btw.branchReason.noBranchPoint", "the session has no branch point");
 		if (
 			request.sessionId !== this.ctx.sessionManager.getSessionId() ||
 			request.leafId !== this.ctx.sessionManager.getLeafId()
 		)
-			return "the session changed since /btw started";
-		if (this.ctx.session.isStreaming) return "a turn is still running";
+			return t("ui.btw.branchReason.sessionChanged", "the session changed since /btw started");
+		if (this.ctx.session.isStreaming) return t("ui.btw.branchReason.turnRunning", "a turn is still running");
 		return undefined;
 	}
 
@@ -447,7 +451,10 @@ export class BtwController {
 
 	async handleBranch(recordId?: string): Promise<boolean> {
 		const unavailableReason = this.#branchUnavailableReason(recordId);
-		if (unavailableReason) return this.#hint(`/btw branch unavailable: ${unavailableReason}`);
+		if (unavailableReason)
+			return this.#hint(
+				t("ui.btw.branchUnavailable", "/btw branch unavailable: {reason}", { reason: unavailableReason }),
+			);
 		const request = recordId ? this.#requestFor(recordId) : this.#activeBtwRequest;
 		const completed = request?.completed;
 		const leafId = request?.leafId;
@@ -1605,7 +1612,7 @@ export class BtwController {
 		const fail = (message: string): false => (spanTurn ? false : this.#error(message));
 		const trimmedQuestion = question.trim();
 		if (this.#branchInFlight || this.#transitionCount > 0 || (!spanTurn && this.#startingBtw)) {
-			return refuse("A /btw action is in progress. Please wait.");
+			return refuse(t("ui.btw.actionInProgress", "A /btw action is in progress. Please wait."));
 		}
 		const viewSession = spanTurn ? this.ctx.session : this.#viewSession;
 		const sessionManager = spanTurn ? this.ctx.sessionManager : this.#sessionManager;
@@ -1615,11 +1622,19 @@ export class BtwController {
 			if (activeBtw && isRunning(activeBtw.record)) {
 				if (activeBtw.session !== viewSession) {
 					return refuse(
-						"A /btw question is still running in another session view. Wait for it or cancel it first.",
+						t(
+							"ui.btw.questionRunningElsewhere",
+							"A /btw question is still running in another session view. Wait for it or cancel it first.",
+						),
 					);
 				}
 				if (trimmedQuestion && activeBtw.sessionId === sessionId) {
-					return refuse("A /btw question is still running. Open /btw to view it or cancel it first.");
+					return refuse(
+						t(
+							"ui.btw.questionRunning",
+							"A /btw question is still running. Open /btw to view it or cancel it first.",
+						),
+					);
 				}
 			}
 		}
@@ -1850,7 +1865,7 @@ export class BtwController {
 		} else {
 			const card = this.#cards.get(request.record.id);
 			if (!card || !this.#cardShown(card)) {
-				this.#hint("/btw is still answering in the background · /btw to reopen it");
+				this.#hint(t("ui.btw.stillAnswering", "/btw is still answering in the background · /btw to reopen it"));
 			}
 		}
 	}
@@ -2020,8 +2035,13 @@ export class BtwController {
 				// Tern: an answer folded away or left only in history says it is ready. An aside shows in its own card.
 				if (this.ctx.shell.native() && !this.#historyOverlay && !request.span) {
 					const card = this.#cards.get(request.record.id);
-					if (!card) this.ctx.showStatus("/btw answer ready · /btw to read it", feedback.hint);
-					else if (card.folded.peek()) this.ctx.showStatus("/btw answer ready", feedback.hint);
+					if (!card)
+						this.ctx.showStatus(
+							t("ui.btw.answerReadyRead", "/btw answer ready · /btw to read it"),
+							feedback.hint,
+						);
+					else if (card.folded.peek())
+						this.ctx.showStatus(t("ui.btw.answerReady", "/btw answer ready"), feedback.hint);
 				}
 				if (isCopyableRecord(request.record)) {
 					request.completed = {

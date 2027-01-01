@@ -140,7 +140,7 @@ function cacheFactProps(
 	cache: PromptCacheStatus,
 	now: number,
 ): Pick<Fact, "role" | "side" | "aria" | "title" | "hovercard"> {
-	const [head, next] = promptCacheBrief(cache, now);
+	const [head, next] = promptCacheBrief(cache, now, t);
 	return {
 		role: "omp.composer.cache",
 		side: "right",

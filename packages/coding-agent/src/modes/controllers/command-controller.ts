@@ -731,10 +731,10 @@ export class CommandController {
 		}
 		info += `\n`;
 		info += `${bold("Messages")}\n`;
-		info += `${currentTheme().fg("dim", "User:")} ${stats.userMessages}\n`;
-		info += `${currentTheme().fg("dim", "Assistant:")} ${stats.assistantMessages}\n`;
-		info += `${currentTheme().fg("dim", "Tool Calls:")} ${stats.toolCalls}\n`;
-		info += `${currentTheme().fg("dim", "Tool Results:")} ${stats.toolResults}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.user", "User:"))} ${stats.userMessages}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.assistant", "Assistant:"))} ${stats.assistantMessages}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.toolCalls", "Tool Calls:"))} ${stats.toolCalls}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.toolResults", "Tool Results:"))} ${stats.toolResults}\n`;
 		if (stats.editRejections !== undefined) {
 			const kinds = Object.entries(stats.editRejections).sort(
 				([aKind, aCount], [bKind, bCount]) => bCount - aCount || aKind.localeCompare(bKind),
@@ -743,55 +743,55 @@ export class CommandController {
 			const breakdown = kinds
 				.map(([kind, count]) => `${replaceTabs(sanitizeText(kind.replaceAll("_", " ")))} ${count}`)
 				.join(", ");
-			info += `${currentTheme().fg("dim", "Edit Rejections:")} ${total} ${currentTheme().fg("dim", `(${breakdown})`)}\n`;
+			info += `${currentTheme().fg("dim", t("ui.sessionPanel.editRejections", "Edit Rejections:"))} ${total} ${currentTheme().fg("dim", `(${breakdown})`)}\n`;
 		}
-		info += `${currentTheme().fg("dim", "Total:")} ${stats.totalMessages}\n\n`;
-		info += `${bold("Tokens")}\n`;
-		info += `${currentTheme().fg("dim", "Input:")} ${stats.tokens.input.toLocaleString()}\n`;
-		info += `${currentTheme().fg("dim", "Output:")} ${stats.tokens.output.toLocaleString()}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.total", "Total:"))} ${stats.totalMessages}\n\n`;
+		info += `${bold(t("ui.sessionPanel.tokens", "Tokens"))}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.input", "Input:"))} ${stats.tokens.input.toLocaleString()}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.output", "Output:"))} ${stats.tokens.output.toLocaleString()}\n`;
 		if (stats.tokens.cacheRead > 0) {
-			info += `${currentTheme().fg("dim", "Cache Read:")} ${stats.tokens.cacheRead.toLocaleString()}\n`;
+			info += `${currentTheme().fg("dim", t("ui.sessionPanel.cacheRead", "Cache Read:"))} ${stats.tokens.cacheRead.toLocaleString()}\n`;
 		}
 		if (stats.tokens.cacheWrite > 0) {
-			info += `${currentTheme().fg("dim", "Cache Write:")} ${stats.tokens.cacheWrite.toLocaleString()}\n`;
+			info += `${currentTheme().fg("dim", t("ui.sessionPanel.cacheWrite", "Cache Write:"))} ${stats.tokens.cacheWrite.toLocaleString()}\n`;
 		}
-		info += `${currentTheme().fg("dim", "Total:")} ${stats.tokens.total.toLocaleString()}\n`;
+		info += `${currentTheme().fg("dim", t("ui.sessionPanel.total", "Total:"))} ${stats.tokens.total.toLocaleString()}\n`;
 		if (stats.tokensMissingCalls) {
-			info += `${currentTheme().fg("dim", "Calls without token counts:")} ${stats.tokensMissingCalls.toLocaleString()}\n`;
+			info += `${currentTheme().fg("dim", t("ui.sessionPanel.callsWithoutTokenCounts", "Calls without token counts:"))} ${stats.tokensMissingCalls.toLocaleString()}\n`;
 		}
 
 		const cacheStatus = session.getPromptCacheStatus();
 		if (cacheStatus) {
-			info += `\n${bold("Prompt Cache")}\n`;
-			for (const row of promptCacheDetails(cacheStatus, Date.now())) {
+			info += `\n${bold(t("ui.sessionPanel.promptCache", "Prompt Cache"))}\n`;
+			for (const row of promptCacheDetails(cacheStatus, Date.now(), t)) {
 				const value = row.tone === "warning" ? currentTheme().fg("warning", row.value) : row.value;
 				info += `${currentTheme().fg("dim", `${row.label}:`)} ${value}\n`;
 			}
 		}
 
 		if (stats.cost > 0 || normalizedPremiumRequests > 0 || stats.credits !== undefined || stats.aiu !== undefined) {
-			info += `\n${bold("Cost")}\n`;
+			info += `\n${bold(t("ui.sessionPanel.cost", "Cost"))}\n`;
 			if (stats.cost > 0) {
-				info += `${currentTheme().fg("dim", "Total:")} ${stats.cost.toFixed(4)}\n`;
+				info += `${currentTheme().fg("dim", t("ui.sessionPanel.total", "Total:"))} ${stats.cost.toFixed(4)}\n`;
 			}
 			if (stats.aiu !== undefined) {
-				info += `${currentTheme().fg("dim", "AI Credits (reported):")} ${formatAiuCredits(stats.aiu, 4)}\n`;
+				info += `${currentTheme().fg("dim", t("ui.sessionPanel.aiCreditsReported", "AI Credits (reported):"))} ${formatAiuCredits(stats.aiu, 4)}\n`;
 				if (stats.aiu.unknownCalls > 0) {
-					info += `${currentTheme().fg("dim", "Calls without billing frame:")} ${stats.aiu.unknownCalls.toLocaleString()}\n`;
+					info += `${currentTheme().fg("dim", t("ui.sessionPanel.callsWithoutBillingFrame", "Calls without billing frame:"))} ${stats.aiu.unknownCalls.toLocaleString()}\n`;
 				}
 			}
 			if (normalizedPremiumRequests > 0) {
-				info += `${currentTheme().fg("dim", "Premium Requests:")} ${normalizedPremiumRequests.toLocaleString()}\n`;
+				info += `${currentTheme().fg("dim", t("ui.sessionPanel.premiumRequests", "Premium Requests:"))} ${normalizedPremiumRequests.toLocaleString()}\n`;
 			}
 			if (stats.credits !== undefined) {
-				info += `${currentTheme().fg("dim", "Credits:")} ${formatCreditValue(stats.credits.cost)}\n`;
-				info += `${currentTheme().fg("dim", "Committed Credits:")} ${formatCreditValue(stats.credits.committedCost)}\n`;
-				info += `${currentTheme().fg("dim", "Committed ACU:")} ${formatCreditValue(stats.credits.acuCost)}\n`;
+				info += `${currentTheme().fg("dim", t("ui.sessionPanel.credits", "Credits:"))} ${formatCreditValue(stats.credits.cost)}\n`;
+				info += `${currentTheme().fg("dim", t("ui.sessionPanel.committedCredits", "Committed Credits:"))} ${formatCreditValue(stats.credits.committedCost)}\n`;
+				info += `${currentTheme().fg("dim", t("ui.sessionPanel.committedAcu", "Committed ACU:"))} ${formatCreditValue(stats.credits.acuCost)}\n`;
 			}
 		}
 
 		if (this.ctx.lspServers && this.ctx.lspServers.length > 0) {
-			info += `\n${bold("LSP Servers")}\n`;
+			info += `\n${bold(t("ui.sessionPanel.lspServers", "LSP Servers"))}\n`;
 			for (const server of this.ctx.lspServers) {
 				const statusColor =
 					server.status === "ready"
@@ -801,22 +801,30 @@ export class CommandController {
 							: server.status === "connecting"
 								? "warning"
 								: "error";
+				const statusLabel =
+					server.status === "ready"
+						? t("ui.sessionPanel.lspStatusReady", "ready")
+						: server.status === "available"
+							? t("ui.sessionPanel.lspStatusAvailable", "available")
+							: server.status === "connecting"
+								? t("ui.sessionPanel.lspStatusConnecting", "connecting")
+								: t("ui.sessionPanel.lspStatusError", "error");
 				const statusText =
-					server.status === "error" && server.error ? `${server.status}: ${server.error}` : server.status;
+					server.status === "error" && server.error ? `${statusLabel}: ${server.error}` : statusLabel;
 				info += `${currentTheme().fg("dim", `${server.name}:`)} ${currentTheme().fg(statusColor, statusText)} ${currentTheme().fg("dim", `(${server.fileTypes.join(", ")})`)}\n`;
 			}
 		}
 
 		if (this.ctx.mcpManager) {
 			const mcpServers = this.ctx.mcpManager.getConnectedServers();
-			info += `\n${bold("MCP Servers")}\n`;
+			info += `\n${bold(t("ui.sessionPanel.mcpServers", "MCP Servers"))}\n`;
 			if (mcpServers.length === 0) {
-				info += `${currentTheme().fg("dim", "None connected")}\n`;
+				info += `${currentTheme().fg("dim", t("ui.sessionPanel.noneConnected", "None connected"))}\n`;
 			} else {
 				for (const name of mcpServers) {
 					const conn = this.ctx.mcpManager.getConnection(name);
 					const toolCount = conn?.tools?.length ?? 0;
-					info += `${currentTheme().fg("dim", `${name}:`)} ${currentTheme().fg("success", "connected")} ${currentTheme().fg("dim", `(${toolCount} tools)`)}\n`;
+					info += `${currentTheme().fg("dim", `${name}:`)} ${currentTheme().fg("success", t("ui.sessionPanel.connected", "connected"))} ${currentTheme().fg("dim", t("ui.sessionPanel.toolCount", "({count} tools)", { count: toolCount }))}\n`;
 				}
 			}
 		}
@@ -948,7 +956,7 @@ export class CommandController {
 				info += `${currentTheme().fg("dim", quota)}\n`;
 			}
 		}
-		info += `\n${bold("Messages")}\n`;
+		info += `\n${bold(t("ui.sessionPanel.messages", "Messages"))}\n`;
 		info += `${currentTheme().fg("dim", "User:")} ${stats.messages.user.toLocaleString()}\n`;
 		info += `${currentTheme().fg("dim", "Assistant:")} ${stats.messages.assistant.toLocaleString()}\n`;
 		info += `${currentTheme().fg("dim", "Total:")} ${stats.messages.total.toLocaleString()}\n`;
